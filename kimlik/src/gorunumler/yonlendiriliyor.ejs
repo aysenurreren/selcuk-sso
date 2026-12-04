@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <%# Giriş/rol seçimi formundan sonra uygulamaya dönüş. Doğrudan HTTP yönlendirmesi, tarayıcılarda
+      CSP "form-action 'self'" kuralına takılır; bu yüzden ara sayfa ve meta yenileme kullanılır. %>
+  <meta http-equiv="refresh" content="0;url=<%= adres %>">
+  <title>Uygulamaya yönlendiriliyorsunuz · Selçuk Üniversitesi Tek Şifre</title>
+  <link rel="stylesheet" href="/statik/stil.css">
+</head>
+<body>
+  <main class="icerik">
+    <section class="kart kart-dar">
+      <h1 class="kart-baslik">Uygulamaya yönlendiriliyorsunuz…</h1>
+      <p class="aciklama">Yönlendirme gerçekleşmezse <a href="<%= adres %>" id="devam-baglantisi">buraya tıklayın</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

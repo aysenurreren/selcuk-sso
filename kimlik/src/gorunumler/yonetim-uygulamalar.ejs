@@ -1,0 +1,31 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'Uygulamalar' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<%- include('parcalar/yonetim-menu') %>
+<section>
+  <div class="portal-ust">
+    <div>
+      <h1 class="sayfa-baslik">Uygulamalar</h1>
+      <p class="aciklama">Kimlik servisine kayıtlı uygulamalar (OIDC istemcileri). Yapılan her işlem, işlemi yapan kişiyle birlikte olay kaydına yazılır.</p>
+    </div>
+    <a class="dugme dugme-birincil" href="/yonetim/uygulamalar/yeni" id="yeni-uygulama">Yeni uygulama</a>
+  </div>
+  <div class="tablo-kutu">
+    <table class="tablo" id="uygulama-tablosu">
+      <thead>
+        <tr><th scope="col">Kod</th><th scope="col">Ad</th><th scope="col">Durum</th><th scope="col">Rol sorgulama adresi</th><th scope="col"><span class="gorunmez">İşlem</span></th></tr>
+      </thead>
+      <tbody>
+        <% uygulamalar.forEach(function (u) { %>
+          <tr data-uygulama="<%= u.kod %>" class="<%= u.aktif ? '' : 'pasif-satir' %>">
+            <td><code><%= u.kod %></code></td>
+            <td><%= u.ad %></td>
+            <td><span class="etiket <%= u.aktif ? 'etiket-olumlu' : 'etiket-notr' %>"><%= u.aktif ? 'Etkin' : 'Pasif' %></span></td>
+            <td class="kirilabilir"><%= u.rol_sorgu_url %></td>
+            <td><a class="dugme dugme-ikincil dugme-kucuk" href="/yonetim/uygulamalar/<%= encodeURIComponent(u.kod) %>">Düzenle</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('parcalar/alt') %>

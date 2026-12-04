@@ -1,0 +1,13 @@
+{
+  "name": "selcuk-sso-e2e",
+  "private": true,
+  "description": "Gerçek tarayıcılarla (Chromium, Firefox, WebKit) uçtan uca testler. Playwright Docker imajında çalışır.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./ozet-raporcu.mjs --test-reporter-destination=stdout tarayici-giris.test.mjs tarayici-roller.test.mjs tarayici-totp.test.mjs tarayici-oidc.test.mjs tarayici-cikis.test.mjs"
+  },
+  "dependencies": {
+    "otplib": "12.0.1",
+    "playwright": "1.49.1"
+  }
+}

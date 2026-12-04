@@ -1,0 +1,21 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'Rol seçimi' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<section>
+  <h1 class="sayfa-baslik">Rol seçimi</h1>
+  <p class="aciklama">Birden fazla rolünüz var. Bu oturumda hangi rolle devam etmek istediğinizi seçin. Rolünüzü daha sonra portaldan değiştirebilirsiniz.</p>
+
+  <div class="kart-izgara" id="rol-kartlari">
+    <% kartlar.forEach(function (k) { %>
+      <form method="post" action="/roller/sec" class="rol-karti-form">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="kart" value="<%= k.anahtar %>">
+        <button type="submit" class="rol-karti<%= k.anahtar === aktifAnahtar ? ' rol-karti-aktif' : '' %>" data-kart="<%= k.anahtar %>">
+          <span class="rol-karti-rol"><%= k.rolAdi %></span>
+          <span class="rol-karti-birim"><%= k.birimAdi %></span>
+          <span class="rol-karti-alt"><%= k.uygulamaSayisi %> uygulama<%= k.anahtar === aktifAnahtar ? ' · şu anki rolünüz' : '' %></span>
+        </button>
+      </form>
+    <% }) %>
+  </div>
+</section>
+<%- include('parcalar/alt') %>

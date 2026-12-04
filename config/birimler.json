@@ -1,0 +1,14 @@
+{
+  "birimler": {
+    "MUH": "Mühendislik Fakültesi Dekanlığı",
+    "BM": "Bilgisayar Mühendisliği",
+    "EEM": "Elektrik-Elektronik Mühendisliği",
+    "MM": "Makine Mühendisliği",
+    "INS": "İnşaat Mühendisliği",
+    "FEN": "Fen Bilimleri Enstitüsü",
+    "OIDB": "Öğrenci İşleri Daire Başkanlığı",
+    "PDB": "Personel Daire Başkanlığı",
+    "BIDB": "Bilgi İşlem Daire Başkanlığı",
+    "KDB": "Kütüphane ve Dokümantasyon Daire Başkanlığı"
+  }
+}

@@ -1,0 +1,381 @@
+{
+  "_aciklama": "Her test kullanıcısının her sanal uygulamadan DÖNMESİ GEREKEN roller (ham cevap; kimlik servisinin süzmesinden önce). Listede yazılmayan uygulama için beklenti {\"roller\": []} dir. Bu dosya verinin kopyası değil, niyetin tarifidir: sanal-uygulamalar/ayarlar/veri/*.json ile çelişirse 'npm run test:roller' hata verir. Varsayımlar için CLAUDE.md > 'Netleştirilecek varsayımlar'.",
+  "kullanicilar": [
+    {
+      "ad": "Elif Demirtaş",
+      "senaryo": "Sadece öğrenci",
+      "ogrenci_no": "990000001",
+      "sicil_no": null,
+      "roller": {
+        "obs": [
+          "ogrenci@BM"
+        ],
+        "danismanlik": [
+          "ogrenci@BM"
+        ],
+        "uzem": [
+          "ogrenci@BM"
+        ],
+        "kutuphane": [
+          "ogrenci@BM"
+        ],
+        "kart": [
+          "ogrenci@BM"
+        ]
+      }
+    },
+    {
+      "ad": "Mert Kaya",
+      "senaryo": "Doktora öğrencisi + araştırma görevlisi",
+      "_not": "OBS ve Akademik Danışmanlık'ta YOK (varsayım 1 ve 3). Kart sisteminde yalnızca personel (varsayım 5).",
+      "ogrenci_no": "990000002",
+      "sicil_no": "90001",
+      "roller": {
+        "lisansustu": [
+          "ogrenci@FEN"
+        ],
+        "pbs": [
+          "akademik_personel@BM"
+        ],
+        "uzem": [
+          "ogrenci@FEN",
+          "akademik_personel@BM"
+        ],
+        "kutuphane": [
+          "ogrenci@FEN",
+          "akademik_personel@BM"
+        ],
+        "ebys": [
+          "akademik_personel@BM"
+        ],
+        "kart": [
+          "akademik_personel@BM"
+        ]
+      }
+    },
+    {
+      "ad": "Zeynep Arslan",
+      "senaryo": "Öğretim üyesi + danışman",
+      "ogrenci_no": null,
+      "sicil_no": "90002",
+      "roller": {
+        "obs": [
+          "danisman@BM"
+        ],
+        "danismanlik": [
+          "danisman@BM"
+        ],
+        "lisansustu": [
+          "danisman@FEN"
+        ],
+        "pbs": [
+          "akademik_personel@BM"
+        ],
+        "uzem": [
+          "akademik_personel@BM"
+        ],
+        "kutuphane": [
+          "akademik_personel@BM"
+        ],
+        "ebys": [
+          "akademik_personel@BM"
+        ],
+        "kart": [
+          "akademik_personel@BM"
+        ]
+      }
+    },
+    {
+      "ad": "Kerem Aydın",
+      "senaryo": "Öğretim üyesi + bölüm başkanı",
+      "ogrenci_no": null,
+      "sicil_no": "90003",
+      "roller": {
+        "pbs": [
+          "akademik_personel@EEM"
+        ],
+        "uzem": [
+          "akademik_personel@EEM"
+        ],
+        "kutuphane": [
+          "akademik_personel@EEM"
+        ],
+        "bolum": [
+          "bolum_baskani@EEM"
+        ],
+        "ebys": [
+          "akademik_personel@EEM",
+          "bolum_baskani@EEM"
+        ]
+      }
+    },
+    {
+      "ad": "Ayla Şahin",
+      "senaryo": "Öğretim üyesi + dekan",
+      "ogrenci_no": null,
+      "sicil_no": "90004",
+      "roller": {
+        "pbs": [
+          "akademik_personel@MM"
+        ],
+        "uzem": [
+          "akademik_personel@MM"
+        ],
+        "kutuphane": [
+          "akademik_personel@MM"
+        ],
+        "dekanlik": [
+          "dekan@MUH"
+        ],
+        "ebys": [
+          "akademik_personel@MM",
+          "dekan@MUH"
+        ]
+      }
+    },
+    {
+      "ad": "Burak Çelik",
+      "senaryo": "İdari personel",
+      "_not": "misafir@KDB (listede olmayan rol) ve idari_personel@YMK (listede olmayan birim) BİLEREK eklendi; kimlik servisi bunları süzmeli.",
+      "ogrenci_no": null,
+      "sicil_no": "90005",
+      "roller": {
+        "obs": [
+          "idari_personel@OIDB"
+        ],
+        "pbs": [
+          "idari_personel@OIDB"
+        ],
+        "kutuphane": [
+          "idari_personel@OIDB",
+          "misafir@KDB"
+        ],
+        "ebys": [
+          "idari_personel@OIDB"
+        ],
+        "kart": [
+          "idari_personel@OIDB",
+          "idari_personel@YMK"
+        ]
+      }
+    },
+    {
+      "ad": "Can Yıldız",
+      "senaryo": "Hiçbir uygulamada kaydı olmayan personel",
+      "ogrenci_no": null,
+      "sicil_no": "90097",
+      "roller": {}
+    },
+    {
+      "ad": "Deniz Yönetici",
+      "senaryo": "Sistem yöneticisi",
+      "ogrenci_no": null,
+      "sicil_no": "90099",
+      "roller": {
+        "pbs": [
+          "idari_personel@BIDB"
+        ],
+        "ebys": [
+          "idari_personel@BIDB"
+        ]
+      }
+    },
+    {
+      "ad": "Elif Demirtaş (Test)",
+      "senaryo": "Sadece öğrenci",
+      "ogrenci_no": "990100001",
+      "sicil_no": null,
+      "roller": {
+        "obs": [
+          "ogrenci@BM"
+        ],
+        "danismanlik": [
+          "ogrenci@BM"
+        ],
+        "uzem": [
+          "ogrenci@BM"
+        ],
+        "kutuphane": [
+          "ogrenci@BM"
+        ],
+        "kart": [
+          "ogrenci@BM"
+        ]
+      },
+      "test_hesabi": true
+    },
+    {
+      "ad": "Mert Kaya (Test)",
+      "senaryo": "Doktora öğrencisi + araştırma görevlisi",
+      "_not": "OBS ve Akademik Danışmanlık'ta YOK (varsayım 1 ve 3). Kart sisteminde yalnızca personel (varsayım 5).",
+      "ogrenci_no": "990100002",
+      "sicil_no": "T90001",
+      "roller": {
+        "lisansustu": [
+          "ogrenci@FEN"
+        ],
+        "pbs": [
+          "akademik_personel@BM"
+        ],
+        "uzem": [
+          "ogrenci@FEN",
+          "akademik_personel@BM"
+        ],
+        "kutuphane": [
+          "ogrenci@FEN",
+          "akademik_personel@BM"
+        ],
+        "ebys": [
+          "akademik_personel@BM"
+        ],
+        "kart": [
+          "akademik_personel@BM"
+        ]
+      },
+      "test_hesabi": true
+    },
+    {
+      "ad": "Zeynep Arslan (Test)",
+      "senaryo": "Öğretim üyesi + danışman",
+      "ogrenci_no": null,
+      "sicil_no": "T90002",
+      "roller": {
+        "obs": [
+          "danisman@BM"
+        ],
+        "danismanlik": [
+          "danisman@BM"
+        ],
+        "lisansustu": [
+          "danisman@FEN"
+        ],
+        "pbs": [
+          "akademik_personel@BM"
+        ],
+        "uzem": [
+          "akademik_personel@BM"
+        ],
+        "kutuphane": [
+          "akademik_personel@BM"
+        ],
+        "ebys": [
+          "akademik_personel@BM"
+        ],
+        "kart": [
+          "akademik_personel@BM"
+        ]
+      },
+      "test_hesabi": true
+    },
+    {
+      "ad": "Kerem Aydın (Test)",
+      "senaryo": "Öğretim üyesi + bölüm başkanı",
+      "ogrenci_no": null,
+      "sicil_no": "T90003",
+      "roller": {
+        "pbs": [
+          "akademik_personel@EEM"
+        ],
+        "uzem": [
+          "akademik_personel@EEM"
+        ],
+        "kutuphane": [
+          "akademik_personel@EEM"
+        ],
+        "bolum": [
+          "bolum_baskani@EEM"
+        ],
+        "ebys": [
+          "akademik_personel@EEM",
+          "bolum_baskani@EEM"
+        ]
+      },
+      "test_hesabi": true
+    },
+    {
+      "ad": "Ayla Şahin (Test)",
+      "senaryo": "Öğretim üyesi + dekan",
+      "ogrenci_no": null,
+      "sicil_no": "T90004",
+      "roller": {
+        "pbs": [
+          "akademik_personel@MM"
+        ],
+        "uzem": [
+          "akademik_personel@MM"
+        ],
+        "kutuphane": [
+          "akademik_personel@MM"
+        ],
+        "dekanlik": [
+          "dekan@MUH"
+        ],
+        "ebys": [
+          "akademik_personel@MM",
+          "dekan@MUH"
+        ]
+      },
+      "test_hesabi": true
+    },
+    {
+      "ad": "Burak Çelik (Test)",
+      "senaryo": "İdari personel",
+      "_not": "misafir@KDB (listede olmayan rol) ve idari_personel@YMK (listede olmayan birim) BİLEREK eklendi; kimlik servisi bunları süzmeli.",
+      "ogrenci_no": null,
+      "sicil_no": "T90005",
+      "roller": {
+        "obs": [
+          "idari_personel@OIDB"
+        ],
+        "pbs": [
+          "idari_personel@OIDB"
+        ],
+        "kutuphane": [
+          "idari_personel@OIDB",
+          "misafir@KDB"
+        ],
+        "ebys": [
+          "idari_personel@OIDB"
+        ],
+        "kart": [
+          "idari_personel@OIDB",
+          "idari_personel@YMK"
+        ]
+      },
+      "test_hesabi": true
+    },
+    {
+      "ad": "Can Yıldız (Test)",
+      "senaryo": "Hiçbir uygulamada kaydı olmayan personel",
+      "ogrenci_no": null,
+      "sicil_no": "T90097",
+      "roller": {},
+      "test_hesabi": true
+    },
+    {
+      "ad": "Deniz Yönetici (Test)",
+      "senaryo": "Sistem yöneticisi",
+      "ogrenci_no": null,
+      "sicil_no": "T90099",
+      "roller": {
+        "pbs": [
+          "idari_personel@BIDB"
+        ],
+        "ebys": [
+          "idari_personel@BIDB"
+        ]
+      },
+      "test_hesabi": true
+    }
+  ],
+  "olmayan_kisiler": [
+    {
+      "ogrenci_no": "990009999",
+      "sicil_no": null
+    },
+    {
+      "ogrenci_no": null,
+      "sicil_no": "99999"
+    }
+  ]
+}

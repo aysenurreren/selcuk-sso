@@ -1,0 +1,10 @@
+{
+  "roller": [
+    { "kod": "ogrenci",           "ad": "Öğrenci",             "totp_zorunlu": false },
+    { "kod": "akademik_personel", "ad": "Akademik Personel",   "totp_zorunlu": false },
+    { "kod": "idari_personel",    "ad": "İdari Personel",      "totp_zorunlu": false },
+    { "kod": "danisman",          "ad": "Danışman",            "totp_zorunlu": false },
+    { "kod": "bolum_baskani",     "ad": "Bölüm Başkanı",       "totp_zorunlu": true },
+    { "kod": "dekan",             "ad": "Dekan",               "totp_zorunlu": true }
+  ]
+}

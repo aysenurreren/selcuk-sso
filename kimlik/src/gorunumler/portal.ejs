@@ -1,0 +1,29 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'Portal' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<section>
+  <div class="portal-ust">
+    <div>
+      <h1 class="sayfa-baslik">Uygulamalarım</h1>
+      <div class="aktif-rol" id="aktif-rol" data-kart="<%= aktifRol.rol %>|<%= aktifRol.birim %>">
+        <span class="aktif-rol-etiket">Aktif rol</span>
+        <span class="aktif-rol-ad"><%= aktifRol.rolAdi %></span>
+        <span class="aktif-rol-birim"><%= aktifRol.birimAdi %></span>
+      </div>
+    </div>
+    <% if (birdenFazlaRol) { %>
+      <a class="dugme dugme-ikincil" href="/roller" id="rol-degistir">Rol değiştir</a>
+    <% } %>
+  </div>
+
+  <ul class="uygulama-listesi" id="uygulamalar">
+    <% uygulamalar.forEach(function (u) { %>
+      <li>
+        <a class="uygulama-karti" href="/git/<%= encodeURIComponent(u.kod) %>" data-uygulama="<%= u.kod %>">
+          <span class="uygulama-ad"><%= u.ad %></span>
+          <span class="uygulama-aciklama"><%= u.aciklama %></span>
+        </a>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+<%- include('parcalar/alt') %>

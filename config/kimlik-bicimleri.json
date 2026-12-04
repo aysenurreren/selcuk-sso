@@ -1,0 +1,13 @@
+{
+  "_aciklama": "Giriş numaralarının biçim kuralları. 'desen' tam eşleşme için ^ ve $ içermelidir. Değişiklik kimlik servisinin yeniden başlatılmasıyla geçerli olur; veritabanında biçim kısıtı yoktur.",
+  "ogrenci_no": {
+    "ad": "Öğrenci numarası",
+    "desen": "^[0-9]{9}$",
+    "aciklama": "9 haneli öğrenci numarası"
+  },
+  "sicil_no": {
+    "ad": "Sicil numarası",
+    "desen": "^[0-9A-Za-z]{1,20}$",
+    "aciklama": "Biçim henüz kesinleşmedi; şimdilik 1-20 karakter harf/rakam kabul edilir"
+  }
+}

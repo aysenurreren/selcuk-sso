@@ -1,0 +1,19 @@
+<%- include('parcalar/ust', { sayfaBasligi: baslik }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<%- include('parcalar/yonetim-menu') %>
+<section class="kart kart-orta">
+  <h1 class="kart-baslik" id="anahtar-baslik"><%= baslik %></h1>
+  <p class="aciklama">Uygulama: <strong><%= uygulama.ad %></strong> · client_id: <code id="client-id"><%= uygulama.client_id %></code></p>
+  <div class="bildirim bildirim-uyari" role="alert">
+    Aşağıdaki değerler <strong>yalnızca şimdi, bir kez</strong> gösterilir; düz hâlleri hiçbir yerde saklanmaz.
+    Uygulama ekibine güvenli bir kanaldan iletin. Bu sayfadan ayrıldıktan sonra yeniden gösterilemez; kaybedilirse yenilenmesi gerekir.
+  </div>
+  <dl class="anahtar-listesi">
+    <% anahtarlar.forEach(function (a) { %>
+      <dt><%= a.ad %></dt>
+      <dd><code class="totp-sir" id="<%= a.id %>"><%= a.deger %></code></dd>
+    <% }) %>
+  </dl>
+  <a class="dugme dugme-birincil" href="/yonetim/uygulamalar/<%= encodeURIComponent(uygulama.kod) %>">Değerleri kaydettim, devam et</a>
+</section>
+<%- include('parcalar/alt') %>

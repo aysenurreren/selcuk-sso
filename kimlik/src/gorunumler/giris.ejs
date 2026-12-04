@@ -1,0 +1,41 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'Giriş' }) %>
+<section class="kart kart-dar">
+  <h1 class="kart-baslik">Giriş</h1>
+  <p class="aciklama">Öğrenciler öğrenci numarası, personel sicil numarası ile giriş yapar.</p>
+
+  <% if (bilgi) { %>
+    <div class="bildirim bildirim-bilgi" role="status" id="giris-bilgisi"><%= bilgi %></div>
+  <% } %>
+  <% if (hata) { %>
+    <div class="bildirim bildirim-hata" role="alert" id="giris-hatasi"><%= hata %></div>
+  <% } %>
+
+  <form method="post" action="/giris" class="form" autocomplete="on" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+    <fieldset class="secim">
+      <legend class="gorunmez">Giriş türü</legend>
+      <input type="radio" id="tur-ogrenci" name="tur" value="ogrenci"
+             data-etiket="Öğrenci numarası" data-desen="<%= desenler.ogrenci %>" <%= tur === 'ogrenci' ? 'checked' : '' %>>
+      <label for="tur-ogrenci">Öğrenci</label>
+      <input type="radio" id="tur-personel" name="tur" value="personel"
+             data-etiket="Sicil numarası" data-desen="<%= desenler.personel %>" <%= tur === 'personel' ? 'checked' : '' %>>
+      <label for="tur-personel">Personel</label>
+    </fieldset>
+
+    <div class="alan">
+      <label for="numara" id="numara-etiketi"><%= tur === 'personel' ? 'Sicil numarası' : 'Öğrenci numarası' %></label>
+      <input id="numara" name="numara" type="text" inputmode="text" autocomplete="username" required
+             maxlength="64" value="<%= numara %>" autofocus>
+    </div>
+
+    <div class="alan">
+      <label for="sifre">Şifre</label>
+      <input id="sifre" name="sifre" type="password" autocomplete="current-password" required maxlength="256">
+    </div>
+
+    <button type="submit" class="dugme dugme-birincil">Giriş yap</button>
+  </form>
+</section>
+<script src="/statik/giris.js"></script>
+<%- include('parcalar/alt') %>

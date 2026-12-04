@@ -1,0 +1,19 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'Kurtarma kodu' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<section class="kart kart-dar">
+  <h1 class="kart-baslik">Kurtarma kodu</h1>
+  <p class="aciklama">İki adımlı doğrulama kaydı sırasında size verilen kurtarma kodlarından birini girin (ör. ABCDE-FGHJK). Her kod yalnızca bir kez kullanılabilir.</p>
+  <% if (hata) { %>
+    <div class="bildirim bildirim-hata" role="alert" id="totp-hatasi"><%= hata %></div>
+  <% } %>
+  <form method="post" action="/totp/kurtarma" class="form" autocomplete="off">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="alan">
+      <label for="kod">Kurtarma kodu</label>
+      <input id="kod" name="kod" type="text" maxlength="20" autocapitalize="characters" spellcheck="false" required autofocus>
+    </div>
+    <button type="submit" class="dugme dugme-birincil">Devam et</button>
+  </form>
+  <p class="alt-baglanti"><a href="/totp">Doğrulama koduyla giriş</a></p>
+</section>
+<%- include('parcalar/alt') %>

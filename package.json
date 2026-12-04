@@ -1,0 +1,28 @@
+{
+  "name": "selcuk-sso",
+  "private": true,
+  "description": "Selçuk Üniversitesi Tek Şifre Giriş Sistemi",
+  "type": "module",
+  "scripts": {
+    "kurulum": "node scripts/kurulum.mjs",
+    "test": "node scripts/ca-ile.mjs scripts/test-calistir.mjs --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./test/lib/ozet-raporcu.mjs --test-reporter-destination=stdout test/kod-karakterleri.test.mjs test/tls-dogrulama.test.mjs test/rol-kontrol.test.mjs test/ip-guveni.test.mjs test/giris.test.mjs test/roller.test.mjs test/totp.test.mjs test/totp-sifirla.test.mjs test/yonetim.test.mjs test/oidc.test.mjs test/cikis.test.mjs test/olay-gizlilik.test.mjs test/demo-dokunulmazlik.test.mjs",
+    "test:e2e": "node scripts/ca-ile.mjs scripts/e2e-hazirla.mjs && docker compose --profile test run --rm --build e2e",
+    "test:hepsi": "node scripts/ca-ile.mjs scripts/hepsi.mjs",
+    "test:roller": "node scripts/ca-ile.mjs --test --test-reporter=spec test/rol-kontrol.test.mjs",
+    "test:giris": "node scripts/ca-ile.mjs scripts/test-calistir.mjs --test --test-concurrency=1 --test-reporter=spec test/ip-guveni.test.mjs test/giris.test.mjs test/roller.test.mjs test/totp.test.mjs test/olay-gizlilik.test.mjs",
+    "denetim:olaylar": "node scripts/ca-ile.mjs scripts/olay-denetimi.mjs",
+    "rol-sorgula": "node scripts/ca-ile.mjs scripts/rol-sorgula.mjs",
+    "totp-sifirla": "docker compose exec kimlik node src/komutlar/totp-sifirla.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@peculiar/asn1-schema": "2.11.1",
+    "@peculiar/asn1-x509": "2.11.1",
+    "@peculiar/x509": "1.12.3",
+    "acorn": "8.14.0",
+    "openid-client": "6.8.9",
+    "otplib": "12.0.1"
+  }
+}

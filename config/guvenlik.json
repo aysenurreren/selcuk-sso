@@ -1,0 +1,42 @@
+{
+  "_aciklama": "Giriş güvenliği ayarları. Süreler saniye cinsindendir. Değişiklik kimlik servisinin yeniden başlatılmasıyla geçerli olur.",
+  "giris": {
+    "_asgari_yanit_ms": "Her giriş denemesinin cevabı en az bu kadar sürer; böylece 'kullanıcı yok' ile 'şifre yanlış' süreden ayırt edilemez. argon2 doğrulama süresinden büyük olmalı.",
+    "asgari_yanit_ms": 600
+  },
+  "kilit": {
+    "hesap": {
+      "_aciklama": "Aynı hesaba (hangi numarayla ve hangi IP'den olursa olsun) art arda hatalı deneme.",
+      "esik": 5,
+      "pencere_sn": 900,
+      "sureler_sn": [60, 300, 900, 3600],
+      "seviye_sifirlama_sn": 86400
+    },
+    "ip": {
+      "_aciklama": "Aynı IP'den (hangi hesaba olursa olsun) hatalı deneme. Kampüs NAT'ı arkasında çok kullanıcı olabileceği için eşik daha yüksektir.",
+      "esik": 20,
+      "pencere_sn": 900,
+      "sureler_sn": [60, 300, 900, 3600],
+      "seviye_sifirlama_sn": 86400
+    }
+  },
+  "rol_sorgu": {
+    "_aciklama": "Uygulamaların POST /sso/roller adresine yapılan paralel sorgular. Süreyi aşan uygulamanın rolleri gelmez, giriş yine çalışır.",
+    "zaman_siniri_ms": 2000,
+    "azami_cevap_bayt": 65536
+  },
+  "oidc": {
+    "_aciklama": "Yetkilendirme kodu tek kullanımlıktır. kod_tekrar_izleme_sn: kullanılmış kodun ikinci kez denenmesi bu süre boyunca fark edilir ve o koddan üretilen token'lar iptal edilir.",
+    "kod_omru_sn": 60,
+    "kod_tekrar_izleme_sn": 900,
+    "id_token_omru_sn": 300,
+    "erisim_token_omru_sn": 300,
+    "_cikis": "Back-channel logout: logout token kısa ömürlüdür; bildirimler uygulamalara paralel ve uygulama başına zaman sınırıyla gönderilir.",
+    "cikis_token_omru_sn": 120,
+    "cikis_bildirimi_zaman_siniri_ms": 2000
+  },
+  "oturum": {
+    "bosta_kalma_sn": 1800,
+    "azami_sure_sn": 28800
+  }
+}

@@ -1,0 +1,12 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'Kurtarma kodu kullanıldı' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<section class="kart kart-dar">
+  <h1 class="kart-baslik">Kurtarma kodu kullanıldı</h1>
+  <p class="aciklama">Kalan kurtarma kodu sayınız: <strong id="kalan-kod"><%= kalan %></strong>.
+  Telefonunuzu kaybettiyseniz yeni bir cihaz kaydetmeniz önerilir; yeni kayıtla birlikte yeni kurtarma kodları da verilir.</p>
+  <div class="dugme-satiri">
+    <a class="dugme dugme-birincil" href="/totp/yeni-cihaz" id="yeni-cihaz">Yeni cihaz kaydet</a>
+    <a class="dugme dugme-ikincil" href="/roller" id="devam-et">Şimdilik devam et</a>
+  </div>
+</section>
+<%- include('parcalar/alt') %>

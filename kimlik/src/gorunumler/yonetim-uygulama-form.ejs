@@ -1,0 +1,88 @@
+<%- include('parcalar/ust', { sayfaBasligi: yeni ? 'Yeni uygulama' : uygulama.ad }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<%- include('parcalar/yonetim-menu') %>
+<%
+  const liste = function (v) { return Array.isArray(v) ? v.join('\n') : (v || ''); };
+%>
+<section class="kart kart-genis">
+  <h1 class="kart-baslik"><%= yeni ? 'Yeni uygulama' : uygulama.ad %></h1>
+  <% if (!yeni) { %>
+    <p class="aciklama">Kod ve client_id: <code id="uygulama-kodu"><%= uygulama.kod %></code> (değiştirilemez)</p>
+  <% } else { %>
+    <p class="aciklama">Kaydedince client secret ve rol API anahtarı üretilir ve <strong>yalnızca bir kez</strong> gösterilir.</p>
+  <% } %>
+  <% if (bilgi) { %>
+    <div class="bildirim bildirim-bilgi" role="status" id="yonetim-bilgi"><%= bilgi %></div>
+  <% } %>
+  <% if (Object.keys(hatalar).length) { %>
+    <div class="bildirim bildirim-hata" role="alert" id="yonetim-hata">Form kaydedilmedi. İşaretli alanları düzeltin.</div>
+  <% } %>
+  <form method="post" action="<%= yeni ? '/yonetim/uygulamalar' : '/yonetim/uygulamalar/' + encodeURIComponent(uygulama.kod) %>" class="form" autocomplete="off" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <% if (yeni) { %>
+      <div class="alan">
+        <label for="kod">Kod (client_id)</label>
+        <input id="kod" name="kod" type="text" value="<%= deger.kod %>" maxlength="41" required aria-describedby="kod-ipucu">
+        <p class="alan-ipucu" id="kod-ipucu">Küçük harf, rakam, "-" ve "_". Örnek: obs. Sonradan değiştirilemez.</p>
+        <% if (hatalar.kod) { %><p class="alan-hatasi" id="hata-kod"><%= hatalar.kod %></p><% } %>
+      </div>
+    <% } %>
+    <div class="alan">
+      <label for="ad"><%= ALANLAR.ad %></label>
+      <input id="ad" name="ad" type="text" value="<%= deger.ad %>" maxlength="100" required>
+      <% if (hatalar.ad) { %><p class="alan-hatasi" id="hata-ad"><%= hatalar.ad %></p><% } %>
+    </div>
+    <div class="alan">
+      <label for="aciklama"><%= ALANLAR.aciklama %></label>
+      <input id="aciklama" name="aciklama" type="text" value="<%= deger.aciklama %>" maxlength="300">
+      <% if (hatalar.aciklama) { %><p class="alan-hatasi" id="hata-aciklama"><%= hatalar.aciklama %></p><% } %>
+    </div>
+    <div class="alan">
+      <label for="baslangic_url"><%= ALANLAR.baslangic_url %></label>
+      <input id="baslangic_url" name="baslangic_url" type="url" value="<%= deger.baslangic_url %>" required aria-describedby="baslangic-ipucu">
+      <p class="alan-ipucu" id="baslangic-ipucu">Portalda uygulamaya tıklanınca gidilen adres (tarayıcı adresi).</p>
+      <% if (hatalar.baslangic_url) { %><p class="alan-hatasi" id="hata-baslangic_url"><%= hatalar.baslangic_url %></p><% } %>
+    </div>
+    <div class="alan">
+      <label for="yonlendirme_urileri"><%= ALANLAR.yonlendirme_urileri %></label>
+      <textarea id="yonlendirme_urileri" name="yonlendirme_urileri" rows="3" required aria-describedby="yonlendirme-ipucu"><%= liste(deger.yonlendirme_urileri) %></textarea>
+      <p class="alan-ipucu" id="yonlendirme-ipucu">Her satıra bir adres. Uygulamanın gönderdiği redirect_uri bu adreslerden biriyle BİREBİR eşleşmelidir.</p>
+      <% if (hatalar.yonlendirme_urileri) { %><p class="alan-hatasi" id="hata-yonlendirme_urileri"><%= hatalar.yonlendirme_urileri %></p><% } %>
+    </div>
+    <div class="alan">
+      <label for="cikis_yonlendirme_urileri"><%= ALANLAR.cikis_yonlendirme_urileri %></label>
+      <textarea id="cikis_yonlendirme_urileri" name="cikis_yonlendirme_urileri" rows="2" aria-describedby="cikis-ipucu"><%= liste(deger.cikis_yonlendirme_urileri) %></textarea>
+      <p class="alan-ipucu" id="cikis-ipucu">İsteğe bağlı; her satıra bir adres (post_logout_redirect_uri).</p>
+      <% if (hatalar.cikis_yonlendirme_urileri) { %><p class="alan-hatasi" id="hata-cikis_yonlendirme_urileri"><%= hatalar.cikis_yonlendirme_urileri %></p><% } %>
+    </div>
+    <div class="alan">
+      <label for="rol_sorgu_url"><%= ALANLAR.rol_sorgu_url %></label>
+      <input id="rol_sorgu_url" name="rol_sorgu_url" type="url" value="<%= deger.rol_sorgu_url %>" required aria-describedby="rol-ipucu">
+      <p class="alan-ipucu" id="rol-ipucu">Kimlik servisinin rol sorguladığı adres (POST /sso/roller). Sunucudan sunucuya erişilen adres.</p>
+      <% if (hatalar.rol_sorgu_url) { %><p class="alan-hatasi" id="hata-rol_sorgu_url"><%= hatalar.rol_sorgu_url %></p><% } %>
+    </div>
+    <div class="alan">
+      <label for="backchannel_logout_uri"><%= ALANLAR.backchannel_logout_uri %></label>
+      <input id="backchannel_logout_uri" name="backchannel_logout_uri" type="url" value="<%= deger.backchannel_logout_uri || '' %>" aria-describedby="bcl-ipucu">
+      <p class="alan-ipucu" id="bcl-ipucu">İsteğe bağlı. Back-channel logout bildiriminin gönderileceği adres.</p>
+      <% if (hatalar.backchannel_logout_uri) { %><p class="alan-hatasi" id="hata-backchannel_logout_uri"><%= hatalar.backchannel_logout_uri %></p><% } %>
+    </div>
+    <div class="alan alan-onay">
+      <label><input type="checkbox" name="aktif" value="1" id="aktif"<%= deger.aktif ? ' checked' : '' %>> <%= ALANLAR.aktif %></label>
+      <p class="alan-ipucu">Pasif uygulamaya rol sorgusu yapılmaz, giriş ve token verilmez.</p>
+    </div>
+    <div class="dugme-satiri">
+      <button type="submit" class="dugme dugme-birincil"><%= yeni ? 'Kaydet' : 'Değişiklikleri kaydet' %></button>
+      <a class="dugme dugme-ikincil" href="/yonetim/uygulamalar">Vazgeç</a>
+    </div>
+  </form>
+  <% if (!yeni) { %>
+    <h2 class="alt-baslik">Anahtarlar</h2>
+    <p class="aciklama">Anahtarlar düz hâlleriyle saklanmaz ve tekrar gösterilemez. Kaybedildiyse ya da sızdıysa yenileyin.</p>
+    <div class="dugme-satiri">
+      <a class="dugme dugme-ikincil" href="/yonetim/uygulamalar/<%= encodeURIComponent(uygulama.kod) %>/anahtar/client-secret" id="secret-yenile">Client secret'ı yenile</a>
+      <a class="dugme dugme-ikincil" href="/yonetim/uygulamalar/<%= encodeURIComponent(uygulama.kod) %>/anahtar/rol-api" id="rol-anahtari-yenile">Rol API anahtarını yenile</a>
+    </div>
+  <% } %>
+</section>
+<%- include('parcalar/alt') %>

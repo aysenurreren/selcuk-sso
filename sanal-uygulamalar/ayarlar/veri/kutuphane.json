@@ -1,0 +1,159 @@
+{
+  "_aciklama": "Kütüphane Sistemi'nin SAHTE veritabanı. Burak Çelik kaydında BİLEREK ortak listede olmayan bir rol ('misafir') vardır: kimlik servisi bunu yok sayıp günlüğe yazmalıdır.",
+  "kisiler": [
+    {
+      "ad": "Elif Demirtaş",
+      "ogrenci_no": "990000001",
+      "sicil_no": null,
+      "roller": [
+        {
+          "rol": "ogrenci",
+          "birim": "BM"
+        }
+      ]
+    },
+    {
+      "ad": "Mert Kaya",
+      "ogrenci_no": "990000002",
+      "sicil_no": "90001",
+      "roller": [
+        {
+          "rol": "ogrenci",
+          "birim": "FEN"
+        },
+        {
+          "rol": "akademik_personel",
+          "birim": "BM"
+        }
+      ]
+    },
+    {
+      "ad": "Zeynep Arslan",
+      "ogrenci_no": null,
+      "sicil_no": "90002",
+      "roller": [
+        {
+          "rol": "akademik_personel",
+          "birim": "BM"
+        }
+      ]
+    },
+    {
+      "ad": "Kerem Aydın",
+      "ogrenci_no": null,
+      "sicil_no": "90003",
+      "roller": [
+        {
+          "rol": "akademik_personel",
+          "birim": "EEM"
+        }
+      ]
+    },
+    {
+      "ad": "Ayla Şahin",
+      "ogrenci_no": null,
+      "sicil_no": "90004",
+      "roller": [
+        {
+          "rol": "akademik_personel",
+          "birim": "MM"
+        }
+      ]
+    },
+    {
+      "ad": "Burak Çelik",
+      "ogrenci_no": null,
+      "sicil_no": "90005",
+      "roller": [
+        {
+          "rol": "idari_personel",
+          "birim": "OIDB"
+        },
+        {
+          "rol": "misafir",
+          "birim": "KDB"
+        }
+      ]
+    },
+    {
+      "ad": "Elif Demirtaş (Test)",
+      "ogrenci_no": "990100001",
+      "sicil_no": null,
+      "roller": [
+        {
+          "rol": "ogrenci",
+          "birim": "BM"
+        }
+      ],
+      "test_hesabi": true
+    },
+    {
+      "ad": "Mert Kaya (Test)",
+      "ogrenci_no": "990100002",
+      "sicil_no": "T90001",
+      "roller": [
+        {
+          "rol": "ogrenci",
+          "birim": "FEN"
+        },
+        {
+          "rol": "akademik_personel",
+          "birim": "BM"
+        }
+      ],
+      "test_hesabi": true
+    },
+    {
+      "ad": "Zeynep Arslan (Test)",
+      "ogrenci_no": null,
+      "sicil_no": "T90002",
+      "roller": [
+        {
+          "rol": "akademik_personel",
+          "birim": "BM"
+        }
+      ],
+      "test_hesabi": true
+    },
+    {
+      "ad": "Kerem Aydın (Test)",
+      "ogrenci_no": null,
+      "sicil_no": "T90003",
+      "roller": [
+        {
+          "rol": "akademik_personel",
+          "birim": "EEM"
+        }
+      ],
+      "test_hesabi": true
+    },
+    {
+      "ad": "Ayla Şahin (Test)",
+      "ogrenci_no": null,
+      "sicil_no": "T90004",
+      "roller": [
+        {
+          "rol": "akademik_personel",
+          "birim": "MM"
+        }
+      ],
+      "test_hesabi": true
+    },
+    {
+      "ad": "Burak Çelik (Test)",
+      "ogrenci_no": null,
+      "sicil_no": "T90005",
+      "roller": [
+        {
+          "rol": "idari_personel",
+          "birim": "OIDB"
+        },
+        {
+          "rol": "misafir",
+          "birim": "KDB"
+        }
+      ],
+      "test_hesabi": true
+    }
+  ]
+}

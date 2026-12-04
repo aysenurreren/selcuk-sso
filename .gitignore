@@ -1,0 +1,24 @@
+.env
+# Geliştirme sertifikaları (npm run kurulum üretir; CA'nın özel anahtarı hiç yazılmaz)
+sertifikalar/
+node_modules/
+*.log
+
+# Eşzamanlı test çalıştırma kilidi (scripts/test-kilidi.mjs)
+.test-kilidi
+
+# Diğer ortam dosyaları (.env.example hariç)
+.env.*
+!.env.example
+
+# Yedekler, anahtarlar, kayıtlar
+yedek/
+kayitlar/
+*.dump
+*.key
+*.pem
+veritabani-yedek*.sql
+
+# Playwright test çıktıları
+test-results/
+playwright-report/

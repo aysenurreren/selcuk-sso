@@ -1,0 +1,41 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'İki adımlı doğrulama kaydı' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<section class="kart kart-orta">
+  <h1 class="kart-baslik"><%= mod === 'yeni' ? 'Yeni cihaz kaydı' : 'İki adımlı doğrulama kaydı' %></h1>
+  <p class="aciklama">
+    <% if (mod === 'yeni') { %>
+      Yeni telefonunuzu kaydedin. Kayıt tamamlanınca eski cihazınızdaki kodlar ve eski kurtarma kodlarınız geçersiz olur.
+    <% } else { %>
+      Hesabınızdaki yetkiler nedeniyle girişte şifrenize ek olarak telefonunuzdaki bir doğrulama uygulamasından (Google Authenticator, Microsoft Authenticator vb.) alınan kod istenir. Bu kaydı bir kez yaparsınız.
+    <% } %>
+  </p>
+
+  <% if (hata) { %>
+    <div class="bildirim bildirim-hata" role="alert" id="totp-hatasi"><%= hata %></div>
+  <% } %>
+
+  <ol class="adimlar">
+    <li>
+      <strong>Doğrulama uygulamasıyla QR kodu tarayın.</strong>
+      <div class="qr-kutu" id="totp-qr" role="img" aria-label="Doğrulama uygulaması için QR kod"><%- qr %></div>
+      <details class="elle-giris">
+        <summary>QR kodu tarayamıyorum</summary>
+        <p>Uygulamada "anahtarı elle gir" seçeneğini kullanın. Hesap türü: zamana dayalı.</p>
+        <code class="totp-sir" id="totp-sir"><%= sir %></code>
+        <p><a href="<%= adres %>" id="totp-adres">Bu cihazdaki doğrulama uygulamasında aç</a></p>
+      </details>
+    </li>
+    <li>
+      <strong>Uygulamanın gösterdiği 6 haneli kodu girin.</strong>
+      <form method="post" action="<%= eylem %>" class="form form-satir" autocomplete="off">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="alan">
+          <label for="kod">Doğrulama kodu</label>
+          <input id="kod" name="kod" type="text" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required autofocus>
+        </div>
+        <button type="submit" class="dugme dugme-birincil">Doğrula ve kaydet</button>
+      </form>
+    </li>
+  </ol>
+</section>
+<%- include('parcalar/alt') %>

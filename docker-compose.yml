@@ -1,0 +1,137 @@
+# Selçuk Üniversitesi SSO
+# Tüm dışa açık portlar yalnızca 127.0.0.1'e bağlıdır.
+# PostgreSQL ve Redis dışarı açılmaz; yalnızca iç Docker ağından erişilir.
+#
+# HTTPS: Kimlik servisi ve sanal uygulamalar, "npm run kurulum" ile üretilen yerel geliştirme
+# sertifikalarıyla HTTPS sunar. Servisler arası isteklerde sertifika doğrulaması HİÇBİR ZAMAN
+# kapatılmaz; geliştirme CA'sı NODE_EXTRA_CA_CERTS ile tanıtılır.
+# Her servise yalnızca kendi sertifikası ve anahtarı bağlanır.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg-veri:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    volumes:
+      - redis-veri:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" --no-auth-warning ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+  kimlik:
+    build: ./kimlik
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      CONFIG_DIR: /config
+      ASSETS_DIR: /assets
+      TOHUM_DIR: /tohum
+      TLS_SERTIFIKA: /sertifikalar/kimlik.crt
+      TLS_ANAHTAR: /sertifikalar/kimlik.key
+      NODE_EXTRA_CA_CERTS: /sertifikalar/gelistirme-ca.crt
+    volumes:
+      - ./config:/config:ro
+      - ./assets:/assets:ro
+      - ./tohum:/tohum:ro
+      - ./sertifikalar/gelistirme-ca.crt:/sertifikalar/gelistirme-ca.crt:ro
+      - ./sertifikalar/kimlik.crt:/sertifikalar/kimlik.crt:ro
+      - ./sertifikalar/kimlik.key:/sertifikalar/kimlik.key:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # 10 uygulamayı taklit eden sanal uygulama sunucusu.
+  # Veritabanı parolaları gibi secret'ları görmemesi için .env'nin tamamı değil,
+  # yalnızca kendi anahtarları verilir.
+  sanal-uygulamalar:
+    build: ./sanal-uygulamalar
+    restart: unless-stopped
+    environment:
+      AYAR_DIZINI: /ayarlar
+      TLS_SERTIFIKA: /sertifikalar/sanal-uygulamalar.crt
+      TLS_ANAHTAR: /sertifikalar/sanal-uygulamalar.key
+      NODE_EXTRA_CA_CERTS: /sertifikalar/gelistirme-ca.crt
+      # OIDC: kimlik servisinin genel adresi (iss). Konteynerin içinden de aynı adrese ulaşılsın diye
+      # 127.0.0.1:3000 -> kimlik:3000 yönlendirilir (yalnızca geliştirme; canlıda gerçek alan adı).
+      KIMLIK_ISSUER: ${KIMLIK_ISSUER}
+      KIMLIK_YONLENDIRME: "3000=kimlik:3000"
+      TARAYICI_ADRES_SABLONU: "https://localhost:{port}"
+      SANAL_OBS_CLIENT_SECRET: ${SANAL_OBS_CLIENT_SECRET}
+      SANAL_DANISMANLIK_CLIENT_SECRET: ${SANAL_DANISMANLIK_CLIENT_SECRET}
+      SANAL_LISANSUSTU_CLIENT_SECRET: ${SANAL_LISANSUSTU_CLIENT_SECRET}
+      SANAL_PBS_CLIENT_SECRET: ${SANAL_PBS_CLIENT_SECRET}
+      SANAL_UZEM_CLIENT_SECRET: ${SANAL_UZEM_CLIENT_SECRET}
+      SANAL_KUTUPHANE_CLIENT_SECRET: ${SANAL_KUTUPHANE_CLIENT_SECRET}
+      SANAL_BOLUM_CLIENT_SECRET: ${SANAL_BOLUM_CLIENT_SECRET}
+      SANAL_DEKANLIK_CLIENT_SECRET: ${SANAL_DEKANLIK_CLIENT_SECRET}
+      SANAL_EBYS_CLIENT_SECRET: ${SANAL_EBYS_CLIENT_SECRET}
+      SANAL_KART_CLIENT_SECRET: ${SANAL_KART_CLIENT_SECRET}
+      SANAL_OBS_ROL_API_ANAHTARI: ${SANAL_OBS_ROL_API_ANAHTARI}
+      SANAL_DANISMANLIK_ROL_API_ANAHTARI: ${SANAL_DANISMANLIK_ROL_API_ANAHTARI}
+      SANAL_LISANSUSTU_ROL_API_ANAHTARI: ${SANAL_LISANSUSTU_ROL_API_ANAHTARI}
+      SANAL_PBS_ROL_API_ANAHTARI: ${SANAL_PBS_ROL_API_ANAHTARI}
+      SANAL_UZEM_ROL_API_ANAHTARI: ${SANAL_UZEM_ROL_API_ANAHTARI}
+      SANAL_KUTUPHANE_ROL_API_ANAHTARI: ${SANAL_KUTUPHANE_ROL_API_ANAHTARI}
+      SANAL_BOLUM_ROL_API_ANAHTARI: ${SANAL_BOLUM_ROL_API_ANAHTARI}
+      SANAL_DEKANLIK_ROL_API_ANAHTARI: ${SANAL_DEKANLIK_ROL_API_ANAHTARI}
+      SANAL_EBYS_ROL_API_ANAHTARI: ${SANAL_EBYS_ROL_API_ANAHTARI}
+      SANAL_KART_ROL_API_ANAHTARI: ${SANAL_KART_ROL_API_ANAHTARI}
+    volumes:
+      - ./sanal-uygulamalar/ayarlar:/ayarlar:ro
+      - ./sertifikalar/gelistirme-ca.crt:/sertifikalar/gelistirme-ca.crt:ro
+      - ./sertifikalar/sanal-uygulamalar.crt:/sertifikalar/sanal-uygulamalar.crt:ro
+      - ./sertifikalar/sanal-uygulamalar.key:/sertifikalar/sanal-uygulamalar.key:ro
+    ports:
+      - "127.0.0.1:4001-4010:4001-4010"
+
+  # Gerçek tarayıcılarla uçtan uca testler. Yalnızca "test" profiliyle çalışır:
+  #   docker compose --profile test run --rm --build e2e
+  # Dışarıya port açmaz. Tarayıcı, konteyner içindeki yönlendirici sayesinde
+  # gerçek kullanıcı gibi https://localhost:3000 adresini kullanır.
+  # Geliştirme CA'sı tarayıcıların güven depolarına eklenir (bkz. test/e2e/hazirla.sh);
+  # sertifika hataları YOK SAYILMAZ.
+  e2e:
+    build:
+      context: ./test
+      dockerfile: e2e/Dockerfile
+    profiles: ["test"]
+    environment:
+      TOHUM_TEST_SIFRESI: ${TOHUM_TEST_SIFRESI}
+      TOHUM_YONETICI_SIFRESI: ${TOHUM_YONETICI_SIFRESI}
+      YONLENDIRMELER: "3000=kimlik:3000,4001=sanal-uygulamalar:4001,4002=sanal-uygulamalar:4002,4003=sanal-uygulamalar:4003,4004=sanal-uygulamalar:4004,4005=sanal-uygulamalar:4005,4006=sanal-uygulamalar:4006,4007=sanal-uygulamalar:4007,4008=sanal-uygulamalar:4008,4009=sanal-uygulamalar:4009,4010=sanal-uygulamalar:4010"
+      TARAYICILAR: ${TARAYICILAR:-chromium,firefox,webkit}
+    volumes:
+      - ./sertifikalar/gelistirme-ca.crt:/sertifikalar/gelistirme-ca.crt:ro
+    shm_size: "1gb"
+    depends_on:
+      - kimlik
+      - sanal-uygulamalar
+
+volumes:
+  pg-veri:
+  redis-veri:

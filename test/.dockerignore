@@ -1,0 +1,7 @@
+# e2e imajının derleme bağlamı test/ klasörüdür; yalnızca gerekenler gönderilir.
+*
+!e2e/package.json
+!e2e/package-lock.json
+!e2e/*.mjs
+!e2e/hazirla.sh
+!lib/ozet-raporcu.mjs

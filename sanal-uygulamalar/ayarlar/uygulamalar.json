@@ -1,0 +1,16 @@
+{
+  "_aciklama": "Sanal uygulamalar. 'durum': normal | yavas | kapali. Dosya kaydedilince değişiklik birkaç saniye içinde, yeniden başlatmadan uygulanır. yavas: her cevap 'yavas_gecikme_ms' kadar gecikir (kimlik servisinin 2 sn sınırını aşar). kapali: uygulamanın portu kapanır, bağlantılar reddedilir.",
+  "yavas_gecikme_ms": 3000,
+  "uygulamalar": [
+    { "kod": "obs",         "ad": "Öğrenci Bilgi Sistemi",            "port": 4001, "durum": "normal" },
+    { "kod": "danismanlik", "ad": "Akademik Danışmanlık",             "port": 4002, "durum": "normal" },
+    { "kod": "lisansustu",  "ad": "Lisansüstü Eğitim Sistemi",        "port": 4003, "durum": "normal" },
+    { "kod": "pbs",         "ad": "Personel Bilgi Sistemi",           "port": 4004, "durum": "normal" },
+    { "kod": "uzem",        "ad": "Uzaktan Eğitim Sistemi",           "port": 4005, "durum": "normal" },
+    { "kod": "kutuphane",   "ad": "Kütüphane Sistemi",                "port": 4006, "durum": "normal" },
+    { "kod": "bolum",       "ad": "Bölüm Yönetim Sistemi",            "port": 4007, "durum": "normal" },
+    { "kod": "dekanlik",    "ad": "Fakülte Yönetim Sistemi",          "port": 4008, "durum": "normal" },
+    { "kod": "ebys",        "ad": "Elektronik Belge Yönetim Sistemi", "port": 4009, "durum": "normal" },
+    { "kod": "kart",        "ad": "Yemekhane ve Kart Sistemi",        "port": 4010, "durum": "normal" }
+  ]
+}

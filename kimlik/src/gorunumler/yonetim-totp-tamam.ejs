@@ -1,0 +1,14 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'TOTP sıfırlandı' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<%- include('parcalar/yonetim-menu') %>
+<section class="kart kart-orta">
+  <h1 class="kart-baslik" id="totp-sifirlandi"><%= kisi.ad %> <%= kisi.soyad %>: TOTP kaydı sıfırlandı</h1>
+  <ul class="ozet-maddeler">
+    <li>Silinen kurtarma kodu: <%= sonuc.kalanKurtarmaKodu %></li>
+    <li>Kapatılan oturum: <%= sonuc.kapatilanOturum %></li>
+    <li>Çıkış bildirimi gönderilen uygulama: <%= sonuc.bildirilenUygulama %></li>
+  </ul>
+  <p class="aciklama">İşlem, sizin adınızla olay kaydına yazıldı.</p>
+  <a class="dugme dugme-ikincil" href="/yonetim/kullanicilar">Kullanıcılara dön</a>
+</section>
+<%- include('parcalar/alt') %>

@@ -1,0 +1,29 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'TOTP sıfırlama' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<%- include('parcalar/yonetim-menu') %>
+<section class="kart kart-orta">
+  <h1 class="kart-baslik">TOTP kaydı sıfırlansın mı?</h1>
+  <dl class="ozet-listesi" id="totp-onay-ozet">
+    <dt>Kişi</dt><dd id="onay-kisi"><%= kisi.ad %> <%= kisi.soyad %><% if (!kisi.aktif) { %> <span class="etiket etiket-notr">Pasif hesap</span><% } %></dd>
+    <% if (kisi.sicil_no) { %><dt>Sicil no</dt><dd><%= kisi.sicil_no %></dd><% } %>
+    <% if (kisi.ogrenci_no) { %><dt>Öğrenci no</dt><dd><%= kisi.ogrenci_no %></dd><% } %>
+    <dt>TOTP kaydı</dt><dd id="onay-totp"><%= durum.totpEtkin ? 'Var' : 'Yok' %></dd>
+    <dt>Kalan kurtarma kodu</dt><dd id="onay-kurtarma"><%= durum.kalanKurtarmaKodu %></dd>
+    <dt>Açık oturum</dt><dd id="onay-oturum"><%= durum.acikOturum %></dd>
+  </dl>
+  <% if (!durum.totpEtkin && durum.kalanKurtarmaKodu === 0) { %>
+    <p class="bildirim bildirim-bilgi" id="yapilacak-yok">Bu kişinin TOTP kaydı yok; yapılacak bir şey yok.</p>
+    <a class="dugme dugme-ikincil" href="/yonetim/kullanicilar">Geri dön</a>
+  <% } else { %>
+    <div class="bildirim bildirim-uyari" role="alert">
+      Sıfırlanınca TOTP kaydı ve kurtarma kodları silinir, kişinin açık oturumları kapatılır ve girdiği uygulamalara çıkış bildirimi gönderilir.
+      Kişi bir sonraki girişinde QR kodla yeniden kayıt olur. Bunu yalnızca kimliğini doğruladığınız kişinin isteğiyle yapın.
+    </div>
+    <form method="post" action="/yonetim/kullanicilar/<%= kisi.id %>/totp-sifirla" class="dugme-satiri">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button type="submit" class="dugme dugme-birincil" id="totp-sifirla-onayla">Evet, sıfırla</button>
+      <a class="dugme dugme-ikincil" href="/yonetim/kullanicilar">Vazgeç</a>
+    </form>
+  <% } %>
+</section>
+<%- include('parcalar/alt') %>

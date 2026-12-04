@@ -1,0 +1,19 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'Doğrulama kodu' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<section class="kart kart-dar">
+  <h1 class="kart-baslik">Doğrulama kodu</h1>
+  <p class="aciklama">Telefonunuzdaki doğrulama uygulamasında görünen 6 haneli kodu girin.</p>
+  <% if (hata) { %>
+    <div class="bildirim bildirim-hata" role="alert" id="totp-hatasi"><%= hata %></div>
+  <% } %>
+  <form method="post" action="/totp" class="form" autocomplete="off">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="alan">
+      <label for="kod">Doğrulama kodu</label>
+      <input id="kod" name="kod" type="text" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required autofocus>
+    </div>
+    <button type="submit" class="dugme dugme-birincil">Doğrula</button>
+  </form>
+  <p class="alt-baglanti"><a href="/totp/kurtarma" id="kurtarma-baglantisi">Telefonuma erişemiyorum — kurtarma kodu kullan</a></p>
+</section>
+<%- include('parcalar/alt') %>

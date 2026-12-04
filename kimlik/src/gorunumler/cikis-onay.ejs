@@ -1,0 +1,13 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'Çıkış onayı' }) %>
+<section class="kart kart-dar">
+  <h1 class="kart-baslik" id="cikis-onay">Çıkış yapmak istiyor musunuz?</h1>
+  <p class="aciklama">Bir uygulama oturumunuzu kapatmak istedi, ancak isteği doğrulanamadı. Tek Şifre oturumunuzu ve girdiğiniz tüm uygulamalardaki oturumlarınızı kapatmak için onaylayın.</p>
+  <div class="dugme-satiri">
+    <form method="post" action="/cikis">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button type="submit" class="dugme dugme-birincil">Çıkış yap</button>
+    </form>
+    <a class="dugme dugme-ikincil" href="/portal">Vazgeç</a>
+  </div>
+</section>
+<%- include('parcalar/alt') %>

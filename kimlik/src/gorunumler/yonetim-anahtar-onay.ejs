@@ -1,0 +1,14 @@
+<%- include('parcalar/ust', { sayfaBasligi: bilgi.ad + ' yenileme' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<%- include('parcalar/yonetim-menu') %>
+<section class="kart kart-orta">
+  <h1 class="kart-baslik"><%= bilgi.ad %> yenilensin mi?</h1>
+  <p class="aciklama">Uygulama: <strong><%= uygulama.ad %></strong> (<code><%= uygulama.kod %></code>)</p>
+  <div class="bildirim bildirim-uyari" role="alert" id="anahtar-uyari"><%= bilgi.sonuc %></div>
+  <form method="post" action="/yonetim/uygulamalar/<%= encodeURIComponent(uygulama.kod) %>/anahtar/<%= tur %>" class="dugme-satiri">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <button type="submit" class="dugme dugme-birincil" id="anahtar-onayla">Evet, yenile</button>
+    <a class="dugme dugme-ikincil" href="/yonetim/uygulamalar/<%= encodeURIComponent(uygulama.kod) %>">Vazgeç</a>
+  </form>
+</section>
+<%- include('parcalar/alt') %>

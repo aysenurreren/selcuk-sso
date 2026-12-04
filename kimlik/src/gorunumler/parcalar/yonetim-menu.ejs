@@ -1,0 +1,6 @@
+<nav class="yonetim-menu" aria-label="Yönetim paneli">
+  <span class="yonetim-menu-baslik">Yönetim paneli</span>
+  <a href="/yonetim/uygulamalar" class="<%= bolum === 'uygulamalar' ? 'secili' : '' %>"<%- bolum === 'uygulamalar' ? ' aria-current="page"' : '' %>>Uygulamalar</a>
+  <a href="/yonetim/kullanicilar" class="<%= bolum === 'kullanicilar' ? 'secili' : '' %>"<%- bolum === 'kullanicilar' ? ' aria-current="page"' : '' %>>Kullanıcılar</a>
+  <a href="/roller" class="yonetim-menu-cikis">Portala dön</a>
+</nav>

@@ -1,0 +1,10 @@
+<div class="kullanici-bandi">
+  <div class="kullanici-adi"><%= kullanici.ad %> <%= kullanici.soyad %></div>
+  <% if (kullanici.yonetici) { %>
+    <a class="dugme dugme-ikincil dugme-kucuk" href="/yonetim" id="yonetim-baglantisi">Yönetim</a>
+  <% } %>
+  <form method="post" action="/cikis">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <button type="submit" class="dugme dugme-ikincil dugme-kucuk">Çıkış</button>
+  </form>
+</div>

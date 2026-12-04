@@ -1,0 +1,13 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'Kurtarma kodları' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<section class="kart kart-orta">
+  <h1 class="kart-baslik">Kurtarma kodlarınız</h1>
+  <div class="bildirim bildirim-uyari" role="note">
+    <strong>Bu kodlar yalnızca şimdi, bir kez gösterilir.</strong> Telefonunuzu kaybederseniz giriş yapmak için bunlardan birini kullanırsınız. Her kod yalnızca bir kez geçerlidir. Kodları yazdırın ya da güvenli bir yerde saklayın; kimseyle paylaşmayın.
+  </div>
+  <ol class="kurtarma-kodlari" id="kurtarma-kodlari">
+    <% kodlar.forEach(function (k) { %><li><code><%= k %></code></li><% }) %>
+  </ol>
+  <a class="dugme dugme-birincil" href="/roller" id="kodlari-kaydettim">Kodları kaydettim, devam et</a>
+</section>
+<%- include('parcalar/alt') %>

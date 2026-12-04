@@ -1,0 +1,41 @@
+<%- include('parcalar/ust', { sayfaBasligi: 'Kullanıcılar' }) %>
+<%- include('parcalar/kullanici-bandi') %>
+<%- include('parcalar/yonetim-menu') %>
+<section>
+  <h1 class="sayfa-baslik">Kullanıcılar</h1>
+  <p class="aciklama">Ad, soyad, öğrenci numarası ya da sicil numarasıyla arayın. En fazla <%= AZAMI_SATIR %> kişi gösterilir.</p>
+  <form method="get" action="/yonetim/kullanicilar" class="arama-formu" role="search">
+    <label for="ara" class="gorunmez">Ara</label>
+    <input id="ara" name="ara" type="search" value="<%= ara %>" maxlength="64" placeholder="Ad, soyad veya numara">
+    <button type="submit" class="dugme dugme-ikincil">Ara</button>
+  </form>
+  <% if (kisiler.length === 0) { %>
+    <p class="bildirim bildirim-bilgi" id="sonuc-yok">Aramanızla eşleşen kişi bulunamadı.</p>
+  <% } else { %>
+    <div class="tablo-kutu">
+      <table class="tablo" id="kullanici-tablosu">
+        <thead>
+          <tr><th scope="col">Ad soyad</th><th scope="col">Öğrenci no</th><th scope="col">Sicil no</th><th scope="col">Durum</th><th scope="col">İki adımlı doğrulama</th><th scope="col"><span class="gorunmez">İşlem</span></th></tr>
+        </thead>
+        <tbody>
+          <% kisiler.forEach(function (k) { %>
+            <tr data-kisi="<%= k.id %>" class="<%= k.aktif ? '' : 'pasif-satir' %>">
+              <td><%= k.ad %> <%= k.soyad %><% if (k.yonetici) { %> <span class="etiket etiket-notr">Yönetici</span><% } %></td>
+              <td><%= k.ogrenci_no || '—' %></td>
+              <td><%= k.sicil_no || '—' %></td>
+              <td><span class="etiket <%= k.aktif ? 'etiket-olumlu' : 'etiket-notr' %>"><%= k.aktif ? 'Etkin' : 'Pasif' %></span></td>
+              <td><%= k.totp_etkin ? 'Kayıtlı' : 'Yok' %><% if (k.kalan_kod) { %> · <%= k.kalan_kod %> kurtarma kodu<% } %></td>
+              <td>
+                <% if ((k.totp_etkin || k.kalan_kod) && k.id !== kullanici.id) { %>
+                  <a class="dugme dugme-ikincil dugme-kucuk totp-sifirla" href="/yonetim/kullanicilar/<%= k.id %>/totp-sifirla">TOTP sıfırla</a>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% if (dahaFazla) { %><p class="aciklama">Daha fazla sonuç var; aramayı daraltın.</p><% } %>
+  <% } %>
+</section>
+<%- include('parcalar/alt') %>

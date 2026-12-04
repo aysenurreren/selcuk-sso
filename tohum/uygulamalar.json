@@ -1,0 +1,19 @@
+{
+  "_aciklama": "Kimlik servisine kayıtlı uygulamalar (başlangıç verisi). Gizli değerler .env'den gelir: SANAL_<KOD>_CLIENT_SECRET ve SANAL_<KOD>_ROL_API_ANAHTARI. Tarayıcı adresleri localhost, sunucudan sunucuya adresler Docker servis adıdır (sanal-uygulamalar). Gerçek uygulama hazır olunca yönetim panelinden yalnızca adresler değiştirilir.",
+  "uygulamalar": [
+    { "kod": "obs",         "port": 4001, "ad": "Öğrenci Bilgi Sistemi",         "aciklama": "Ders kaydı, not ve transkript işlemleri" },
+    { "kod": "danismanlik", "port": 4002, "ad": "Akademik Danışmanlık",          "aciklama": "Danışman-öğrenci görüşmeleri ve ders onayı" },
+    { "kod": "lisansustu",  "port": 4003, "ad": "Lisansüstü Eğitim Sistemi",     "aciklama": "Tez, yeterlik ve enstitü işlemleri" },
+    { "kod": "pbs",         "port": 4004, "ad": "Personel Bilgi Sistemi",        "aciklama": "Özlük, izin ve bordro bilgileri" },
+    { "kod": "uzem",        "port": 4005, "ad": "Uzaktan Eğitim Sistemi",        "aciklama": "Çevrimiçi dersler ve ders materyalleri" },
+    { "kod": "kutuphane",   "port": 4006, "ad": "Kütüphane Sistemi",             "aciklama": "Katalog tarama, ödünç ve rezervasyon" },
+    { "kod": "bolum",       "port": 4007, "ad": "Bölüm Yönetim Sistemi",         "aciklama": "Ders programı, görevlendirme ve bölüm kurulu" },
+    { "kod": "dekanlik",    "port": 4008, "ad": "Fakülte Yönetim Sistemi",       "aciklama": "Fakülte kurulu, yönetim kurulu ve onay süreçleri" },
+    { "kod": "ebys",        "port": 4009, "ad": "Elektronik Belge Yönetim Sistemi", "aciklama": "Resmi yazışma, evrak ve e-imza" },
+    { "kod": "kart",        "port": 4010, "ad": "Yemekhane ve Kart Sistemi",     "aciklama": "Yemek rezervasyonu ve kampüs kartı bakiyesi" }
+  ],
+  "adres_sablonlari": {
+    "tarayici": "https://localhost:{port}",
+    "sunucu": "https://sanal-uygulamalar:{port}"
+  }
+}
