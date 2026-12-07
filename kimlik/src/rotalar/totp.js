@@ -1,14 +1,7 @@
 // İki adımlı doğrulama (TOTP) ekranları.
-//
-//   GET/POST /totp/kayit       İlk kayıt: QR kod + kodla doğrulama -> kurtarma kodları (bir kez gösterilir)
-//   GET/POST /totp             Kayıtlı kullanıcı: 6 haneli kod
-//   GET/POST /totp/kurtarma    Telefonu olmayan kullanıcı: tek kullanımlık kurtarma kodu
-//   GET/POST /totp/yeni-cihaz  TOTP'si tamamlanmış kullanıcı: yeni cihaz kaydı (sır ve kurtarma kodları yenilenir)
-//
-// Hatalı her kod (kayıt, doğrulama, kurtarma) hesap ve IP kilit sayacına girer (kaba-kuvvet.js).
-// Kodlar, sırlar ve kurtarma kodları hiçbir zaman olay kaydına veya günlüğe yazılmaz.
 import express from 'express';
 import { havuz } from '../veritabani.js';
+import { yapilandirma } from '../yapilandirma.js';
 import { csrfDogrula } from '../csrf.js';
 import { olayYaz, istemciIp } from '../olay.js';
 import { sifrele, coz } from '../gizli-veri.js';
@@ -17,7 +10,7 @@ import { oturumKimliginiYenile } from '../oturum.js';
 import { girisiTamamla } from '../giris-tamamla.js';
 import { kilitMesaji } from './giris.js';
 import {
-  yeniSir, kodDogrula, otpauthAdresi, qrSvg, sirGruplu, totpSirri, totpKaydet, adimKullan, kurtarmaKoduKullan,
+  yeniSir, kodDogrula, otpauthAdresi, qrSvg, sirGruplu, totpSirri, totpKaydet, totpKapat, adimKullan, kurtarmaKoduKullan,
 } from '../totp.js';
 
 export const totpRotalari = express.Router();
@@ -25,8 +18,21 @@ const formOku = express.urlencoded({ extended: false, limit: '2kb' });
 const KOD_HATASI = 'Kod hatalı veya süresi geçmiş. Uygulamadaki güncel kodu girin.';
 
 async function kullaniciGetir(id) {
-  const { rows } = await havuz.query('SELECT id, ad, soyad, ogrenci_no, sicil_no, totp_etkin FROM kullanicilar WHERE id = $1 AND aktif', [id]);
+  const { rows } = await havuz.query('SELECT id, ad, soyad, ogrenci_no, sicil_no, yonetici, totp_etkin FROM kullanicilar WHERE id = $1 AND aktif', [id]);
   return rows[0] ?? null;
+}
+
+/** Kullanıcının Bölüm Başkanı veya Yönetici gibi TOTP zorunluluğu olup olmadığını kontrol eder. */
+function totpZorunluMu(kullanici, oturumVeri) {
+  if (kullanici?.yonetici) return true;
+  const kartlar = oturumVeri?.kartlar ?? [];
+  return kartlar.some((k) => yapilandirma.roller.get(k.rol)?.totp_zorunlu);
+}
+
+/** Giriş yapılmış oturum (zorunlu kurulum veya kullanıcının isteğe bağlı kurulumu). */
+function girisYapilmis(istek, cevap, devam) {
+  if (!istek.oturum?.kullaniciId) return cevap.redirect('/giris');
+  devam();
 }
 
 /** Yalnızca şifresi doğrulanmış ve ikinci faktörü BEKLEYEN oturumlar. */
@@ -36,7 +42,7 @@ function ikinciFaktorBekleniyor(istek, cevap, devam) {
   devam();
 }
 
-/** Yalnızca ikinci faktörü TAMAMLANMIŞ oturumlar (yeni cihaz kaydı için). */
+/** Yalnızca ikinci faktörü TAMAMLANMIŞ oturumlar. */
 function ikinciFaktorTamamlandi(istek, cevap, devam) {
   if (!istek.oturum?.kullaniciId) return cevap.redirect('/giris');
   if (istek.oturum.veri.ikinciFaktor !== 'tamam') return cevap.redirect('/roller');
@@ -45,13 +51,11 @@ function ikinciFaktorTamamlandi(istek, cevap, devam) {
 
 const kilitAnahtarlari = (istek) => ({ hesap: `k:${istek.oturum.kullaniciId}`, ip: istemciIp(istek) });
 
-/** Kilitliyse kalan saniyeyi döndürür. */
 async function kilitliMi(istek) {
   const { hesapKalanSn, ipKalanSn } = await kilitKontrol(kilitAnahtarlari(istek));
   return Math.max(hesapKalanSn, ipKalanSn);
 }
 
-/** Hatalı kodu işler; yeni kilit oluştuysa kalan süreyi döndürür. */
 async function hataliKod(istek, tur, neden) {
   await olayYaz({ tur, sonuc: 'basarisiz', kullaniciId: istek.oturum.kullaniciId, oturumNo: istek.oturum.oturumNo, istek, ayrinti: { neden } });
   const { hesapKilidi, ipKilidi } = await hataliDeneme(kilitAnahtarlari(istek));
@@ -69,22 +73,22 @@ async function ikinciFaktoruTamamla(istek, cevap, olayTuru, ayrinti = {}) {
   await girisiTamamla(istek, { ikinciFaktor: true });
 }
 
-// ------------------------------------------------------------------ KAYIT (ilk kez ve yeni cihaz)
+// ------------------------------------------------------------------ KAYIT (zorunlu, isteğe bağlı ve yeni cihaz)
 async function kayitSayfasi(istek, cevap, { mod, hata = null, durum = 200 }) {
   const kullanici = await kullaniciGetir(istek.oturum.kullaniciId);
   if (!kullanici) return cevap.redirect('/giris');
   const oturum = istek.oturum.veri;
   if (!oturum.bekleyenTotpSirri) {
-    oturum.bekleyenTotpSirri = await sifrele(yeniSir()); // oturumda bile şifreli durur
+    oturum.bekleyenTotpSirri = await sifrele(yeniSir());
     await istek.oturum.kaydet();
   }
   const sir = await coz(oturum.bekleyenTotpSirri);
   const hesapAdi = kullanici.sicil_no ?? kullanici.ogrenci_no;
   const adres = otpauthAdresi(hesapAdi, sir);
+  const eylem = mod === 'yeni' ? '/totp/yeni-cihaz' : mod === 'istege_bagli' ? '/totp/etkinlestir' : '/totp/kayit';
   cevap.status(durum).render('totp-kayit', {
     kullanici, csrf: istek.oturum.csrf, mod, hata,
-    qr: await qrSvg(adres), adres, sir: sirGruplu(sir),
-    eylem: mod === 'yeni' ? '/totp/yeni-cihaz' : '/totp/kayit',
+    qr: await qrSvg(adres), adres, sir: sirGruplu(sir), eylem,
   });
 }
 
@@ -111,11 +115,11 @@ async function kayitGonder(istek, cevap, mod) {
     await ikinciFaktoruTamamla(istek, cevap, 'totp_kayit');
   }
   const kullanici = await kullaniciGetir(istek.oturum.kullaniciId);
-  // Kurtarma kodları YALNIZCA bu cevapta, bir kez gösterilir; hiçbir yerde saklanmaz.
   cevap.set('Cache-Control', 'no-store');
   cevap.render('kurtarma-kodlari', { kullanici, csrf: istek.oturum.csrf, kodlar: kurtarmaKodlari });
 }
 
+// Zorunlu kayıt rotaları (Bölüm Başkanı / Yönetici)
 totpRotalari.get('/totp/kayit', ikinciFaktorBekleniyor, async (istek, cevap) => {
   const kullanici = await kullaniciGetir(istek.oturum.kullaniciId);
   if (kullanici?.totp_etkin) return cevap.redirect('/totp');
@@ -124,9 +128,45 @@ totpRotalari.get('/totp/kayit', ikinciFaktorBekleniyor, async (istek, cevap) => 
 
 totpRotalari.post('/totp/kayit', ikinciFaktorBekleniyor, formOku, csrfDogrula, async (istek, cevap) => {
   const kullanici = await kullaniciGetir(istek.oturum.kullaniciId);
-  // Kayıtlı bir TOTP'yi, onu bilmeden yeni kayıtla değiştirmek mümkün olmamalı.
   if (kullanici?.totp_etkin) return cevap.redirect(303, '/totp');
   await kayitGonder(istek, cevap, 'ilk');
+});
+
+// İsteğe bağlı aktifleştirme rotaları (Diğer personel ve öğrenciler için)
+totpRotalari.get('/totp/etkinlestir', girisYapilmis, async (istek, cevap) => {
+  const kullanici = await kullaniciGetir(istek.oturum.kullaniciId);
+  if (!kullanici) return cevap.redirect('/giris');
+  if (kullanici.totp_etkin) return cevap.redirect('/portal');
+  await kayitSayfasi(istek, cevap, { mod: 'istege_bagli' });
+});
+
+totpRotalari.post('/totp/etkinlestir', girisYapilmis, formOku, csrfDogrula, async (istek, cevap) => {
+  const kullanici = await kullaniciGetir(istek.oturum.kullaniciId);
+  if (!kullanici) return cevap.redirect('/giris');
+  if (kullanici.totp_etkin) return cevap.redirect('/portal');
+  await kayitGonder(istek, cevap, 'istege_bagli');
+});
+
+// İsteğe bağlı devre dışı bırakma rotası (Bölüm Başkanı ve Yönetici hariç)
+totpRotalari.post('/totp/kapat', girisYapilmis, formOku, csrfDogrula, async (istek, cevap) => {
+  const kullanici = await kullaniciGetir(istek.oturum.kullaniciId);
+  if (!kullanici) return cevap.redirect('/giris');
+
+  if (totpZorunluMu(kullanici, istek.oturum.veri)) {
+    return cevap.status(403).render('hata', {
+      baslik: 'İşlem engellendi',
+      mesaj: 'Bölüm Başkanı ve Yönetici rolleri için iki adımlı doğrulama zorunludur, kapatılamaz.',
+      geriAdres: '/portal',
+    });
+  }
+
+  await totpKapat(kullanici.id);
+  istek.oturum.veri.ikinciFaktor = 'gereksiz';
+  await istek.oturum.kaydet();
+  await olayYaz({
+    tur: 'totp_devre_disi', sonuc: 'bilgi', kullaniciId: kullanici.id, oturumNo: istek.oturum.oturumNo, istek,
+  });
+  cevap.redirect(303, '/portal');
 });
 
 totpRotalari.get('/totp/yeni-cihaz', ikinciFaktorTamamlandi, (istek, cevap) => kayitSayfasi(istek, cevap, { mod: 'yeni' }));

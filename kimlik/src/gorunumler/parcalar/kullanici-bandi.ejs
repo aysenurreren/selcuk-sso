@@ -1,5 +1,17 @@
 <div class="kullanici-bandi">
   <div class="kullanici-adi"><%= kullanici.ad %> <%= kullanici.soyad %></div>
+
+  <% if (typeof totpZorunlu !== 'undefined' && totpZorunlu) { %>
+    <span class="dugme dugme-ikincil dugme-kucuk" title="Rolünüz gereği zorunludur">2 adımlı doğrulama zorunlu</span>
+  <% } else if (kullanici.totp_etkin) { %>
+    <form method="post" action="/totp/kapat">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button type="submit" class="dugme dugme-ikincil dugme-kucuk">2 adımlı doğrulamayı kapat</button>
+    </form>
+  <% } else { %>
+    <a class="dugme dugme-ikincil dugme-kucuk" href="/totp/etkinlestir">2 adımlı doğrulamayı etkinleştir</a>
+  <% } %>
+
   <% if (kullanici.yonetici) { %>
     <a class="dugme dugme-ikincil dugme-kucuk" href="/yonetim" id="yonetim-baglantisi">Yönetim</a>
   <% } %>

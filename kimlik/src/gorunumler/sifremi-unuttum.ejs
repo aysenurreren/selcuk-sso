@@ -1,0 +1,24 @@
+﻿<%- include('parcalar/ust', { sayfaBasligi: 'Şifremi Unuttum' }) %>
+<section class="kart kart-dar">
+  <h1 class="kart-baslik">Şifremi Unuttum</h1>
+  <p class="aciklama">Kurumsal e-posta adresinizi girin; şifre sıfırlama kodunuzu oluşturalım.</p>
+
+  <% if (hata) { %>
+    <div class="bildirim bildirim-hata" role="alert"><%= hata %></div>
+  <% } %>
+
+  <form method="post" action="/sifremi-unuttum" class="form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+    <div class="alan">
+      <label for="eposta">Kurumsal E-posta</label>
+      <input id="eposta" name="eposta" type="email" inputmode="email"
+             placeholder="ad.soyad@ornek.edu.tr" required maxlength="120" value="<%= eposta %>" autofocus>
+    </div>
+
+    <button type="submit" class="dugme dugme-birincil">Doğrulama Kodu Gönder</button>
+  </form>
+
+  <p class="alt-baglanti"><a href="/giris">← Giriş ekranına dön</a></p>
+</section>
+<%- include('parcalar/alt') %>

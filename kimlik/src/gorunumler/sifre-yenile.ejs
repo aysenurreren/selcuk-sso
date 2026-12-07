@@ -1,0 +1,37 @@
+﻿<%- include('parcalar/ust', { sayfaBasligi: 'Yeni Şifre Belirle' }) %>
+<section class="kart kart-dar">
+  <h1 class="kart-baslik">Yeni Şifre Belirle</h1>
+  <p class="aciklama"><strong><%= eposta %></strong> hesabı için doğrulama kodunu ve yeni şifrenizi girin.</p>
+
+  <div class="bildirim bildirim-uyari" role="status">
+    <strong>Geliştirme / Demo Ortamı Kodu:</strong> <code><%= demoKod %></code>
+  </div>
+
+  <% if (hata) { %>
+    <div class="bildirim bildirim-hata" role="alert"><%= hata %></div>
+  <% } %>
+
+  <form method="post" action="/sifre-yenile" class="form" autocomplete="off" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+    <div class="alan">
+      <label for="kod">6 Haneli Doğrulama Kodu</label>
+      <input id="kod" name="kod" type="text" inputmode="numeric" maxlength="6" placeholder="123456" required autofocus>
+    </div>
+
+    <div class="alan">
+      <label for="yeniSifre">Yeni Şifre (en az 10 karakter)</label>
+      <input id="yeniSifre" name="yeniSifre" type="password" required minlength="10" maxlength="128">
+    </div>
+
+    <div class="alan">
+      <label for="yeniSifreTekrar">Yeni Şifre (Tekrar)</label>
+      <input id="yeniSifreTekrar" name="yeniSifreTekrar" type="password" required minlength="10" maxlength="128">
+    </div>
+
+    <button type="submit" class="dugme dugme-birincil">Şifreyi Güncelle</button>
+  </form>
+
+  <p class="alt-baglanti"><a href="/giris">← Vazgeç ve girişe dön</a></p>
+</section>
+<%- include('parcalar/alt') %>

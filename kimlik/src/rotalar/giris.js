@@ -1,18 +1,19 @@
-// Giriş, çıkış ve (5. adıma kadar geçici) portal sayfası.
+﻿// Giriş, çıkış, şifre sıfırlama ve rol yönlendirmesi.
 import express from 'express';
+import { randomInt } from 'node:crypto';
 import { setTimeout as bekle } from 'node:timers/promises';
 import { havuz } from '../veritabani.js';
 import { yapilandirma } from '../yapilandirma.js';
-import { numaraGecerliMi } from '../kimlik-bicimleri.js';
 import { sifreDogrula } from '../sifre/index.js';
+import { ozetle } from '../sifre-ozeti.js';
 import { hesapKimligi, kilitKontrol, hataliDeneme } from '../kaba-kuvvet.js';
 import { oturumBaslat } from '../oturum.js';
 import { ssoOturumunuKapat } from '../cikis.js';
 import { csrfDogrula } from '../csrf.js';
 import { olayYaz, istemciIp, numaraOzeti } from '../olay.js';
 
-export const GENEL_HATA = 'Numara veya şifre hatalı.';
-const TURLER = { ogrenci: 'ogrenci_no', personel: 'sicil_no' };
+export const GENEL_HATA = 'E-posta adresi veya şifre hatalı.';
+const EPOSTA_DESENI = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const girisRotalari = express.Router();
 const formOku = express.urlencoded({ extended: false, limit: '4kb' });
@@ -23,24 +24,21 @@ export function kilitMesaji(kalanSn) {
 }
 
 function formVerisi(istek, ek = {}) {
-  const bicimler = yapilandirma.kimlikBicimleri;
-  const desen = (tur) => bicimler[tur].desen.source.replace(/^\^/, '').replace(/\$$/, '');
   return {
     csrf: istek.oturum.csrf,
-    tur: 'ogrenci',
-    numara: '',
+    eposta: '',
     hata: null,
     bilgi: null,
-    desenler: { ogrenci: desen('ogrenci_no'), personel: desen('sicil_no') },
     ...ek,
   };
 }
 
-async function kullaniciBul(numaraTuru, numara) {
-  // numaraTuru yalnızca sabit iki değerden biridir (TURLER), kullanıcı girdisi değildir.
+async function kullaniciBulEposta(eposta) {
   const { rows } = await havuz.query(
-    `SELECT id, ad, soyad, sifre_ozeti, aktif FROM kullanicilar WHERE ${numaraTuru} = $1`,
-    [numara],
+    `SELECT id, ogrenci_no, sicil_no, ad, soyad, eposta, sifre_ozeti, aktif
+     FROM kullanicilar
+     WHERE LOWER(eposta) = LOWER($1)`,
+    [eposta],
   );
   return rows[0] ?? null;
 }
@@ -52,7 +50,9 @@ girisRotalari.get('/', (istek, cevap) => {
 girisRotalari.get('/giris', async (istek, cevap) => {
   if (istek.oturum?.kullaniciId) return cevap.redirect('/roller');
   if (!istek.oturum) await oturumBaslat(istek, cevap);
-  const bilgi = istek.query.cikis === '1' ? 'Oturumunuz kapatıldı.' : null;
+  let bilgi = null;
+  if (istek.query.cikis === '1') bilgi = 'Oturumunuz kapatıldı.';
+  if (istek.query.sifre === '1') bilgi = 'Şifreniz başarıyla güncellendi. Yeni şifrenizle giriş yapabilirsiniz.';
   cevap.render('giris', formVerisi(istek, { bilgi }));
 });
 
@@ -60,28 +60,27 @@ girisRotalari.post('/giris', formOku, csrfDogrula, async (istek, cevap) => {
   const baslangic = performance.now();
   const asgariSureyiBekle = () => bekle(Math.max(0, yapilandirma.guvenlik.asgariYanitMs - (performance.now() - baslangic)));
 
-  const turAdi = istek.body.tur === 'personel' ? 'personel' : 'ogrenci';
-  const numaraTuru = TURLER[turAdi];
-  const numara = typeof istek.body.numara === 'string' ? istek.body.numara.trim() : '';
+  const eposta = typeof istek.body.eposta === 'string' ? istek.body.eposta.trim().toLowerCase() : '';
   const sifre = typeof istek.body.sifre === 'string' ? istek.body.sifre : '';
-  const bicimGecerli = numaraGecerliMi(yapilandirma.kimlikBicimleri, numaraTuru, numara);
+  const bicimGecerli = eposta.length <= 120 && EPOSTA_DESENI.test(eposta);
 
-  // Kişi var/yok, şifre doğru/yanlış, kilitli/değil: her durumda aynı adımlar çalışır.
-  const bulunan = bicimGecerli ? await kullaniciBul(numaraTuru, numara) : null;
+  const bulunan = bicimGecerli ? await kullaniciBulEposta(eposta) : null;
   const kullanici = bulunan?.aktif ? bulunan : null;
-  const hesap = hesapKimligi(bulunan, numaraTuru, numara, bicimGecerli);
+
+  const numaraTuru = bulunan
+    ? (bulunan.sicil_no ? 'sicil_no' : 'ogrenci_no')
+    : (eposta.includes('@ogr.') ? 'ogrenci_no' : 'sicil_no');
+  const kimlikDegeri = bulunan ? (bulunan[numaraTuru] ?? eposta) : eposta;
+
+  const hesap = hesapKimligi(bulunan, numaraTuru, kimlikDegeri, bicimGecerli);
   const ip = istemciIp(istek);
   const kilit = await kilitKontrol({ hesap, ip });
   const sifreDogru = await sifreDogrula(kullanici, sifre);
 
-  // Olay kaydında girilen numara:
-  //  - biçim dışıysa hiç yazılmaz (numara alanına yanlışlıkla şifre yazılmış olabilir),
-  //  - sistemde kayıtlı değilse HMAC-SHA256 özeti yazılır (yazım hatası, başkasının bilgisi vb. açıkta kalmasın),
-  //  - kayıtlı bir kişiye aitse açık yazılır (zaten kullanici_id ile ilişkilidir).
-  const girilenNumara = !bicimGecerli ? '[biçim dışı]' : bulunan ? numara : numaraOzeti(numaraTuru, numara);
-  const ayrinti = { numara_turu: numaraTuru, girilen_numara: girilenNumara };
+  const girilenBilgi = !bicimGecerli ? '[biçim dışı]' : bulunan ? eposta : numaraOzeti(numaraTuru, eposta);
+  const ayrinti = { numara_turu: numaraTuru, girilen_numara: girilenBilgi };
   const formuTekrarGoster = (durum, hata) => cevap.status(durum).render('giris', formVerisi(istek, {
-    tur: turAdi, numara: bicimGecerli ? numara : '', hata,
+    eposta: bicimGecerli ? eposta : '', hata,
   }));
 
   const kalanSn = Math.max(kilit.hesapKalanSn, kilit.ipKalanSn);
@@ -106,14 +105,10 @@ girisRotalari.post('/giris', formOku, csrfDogrula, async (istek, cevap) => {
       await olayYaz({ tur: 'ip_kilitlendi', sonuc: 'uyari', istek, ayrinti: { kilit_sn: ipKilidi.sure, seviye: ipKilidi.seviye } });
     }
     await asgariSureyiBekle();
-    // Bu denemeyle kilit oluştuysa kullanıcı bunu hemen öğrensin (kişi var/yok fark etmeksizin aynı davranış).
     const yeniKilit = hesapKilidi?.sure ?? ipKilidi?.sure;
     return yeniKilit ? formuTekrarGoster(429, kilitMesaji(yeniKilit)) : formuTekrarGoster(401, GENEL_HATA);
   }
 
-  // Şifre doğru: oturum kimliği yenilenir (oturum sabitleme saldırısına karşı).
-  // Hatalı deneme sayacı burada SIFIRLANMAZ; giriş tamamlanınca (TOTP dahil) sıfırlanır (giris-tamamla.js).
-  // Uygulamadan gelinmişse bekleyen OIDC isteği yeni oturuma taşınır (giriş bitince sürdürülür).
   const bekleyenYetkilendirme = istek.oturum?.veri.bekleyenYetkilendirme;
   const oturum = await oturumBaslat(istek, cevap, {
     ...(bekleyenYetkilendirme ? { bekleyenYetkilendirme } : {}),
@@ -123,12 +118,98 @@ girisRotalari.post('/giris', formOku, csrfDogrula, async (istek, cevap) => {
   });
   await olayYaz({ tur: 'giris_basarili', sonuc: 'basarili', kullaniciId: kullanici.id, oturumNo: oturum.oturumNo, istek, ayrinti: { numara_turu: numaraTuru } });
   await asgariSureyiBekle();
-  // Roller /roller adresinde sorgulanır (tek kod yolu: girişten sonra da, "Rol değiştir"de de).
   cevap.redirect(303, '/roller');
 });
 
+// ------------------------------------------------------------------ ŞİFREMİ UNUTTUM
+girisRotalari.get('/sifremi-unuttum', async (istek, cevap) => {
+  if (istek.oturum?.kullaniciId) return cevap.redirect('/roller');
+  if (!istek.oturum) await oturumBaslat(istek, cevap);
+  cevap.render('sifremi-unuttum', formVerisi(istek));
+});
+
+girisRotalari.post('/sifremi-unuttum', formOku, csrfDogrula, async (istek, cevap) => {
+  const eposta = typeof istek.body.eposta === 'string' ? istek.body.eposta.trim().toLowerCase() : '';
+  if (!EPOSTA_DESENI.test(eposta)) {
+    return cevap.status(400).render('sifremi-unuttum', formVerisi(istek, {
+      eposta,
+      hata: 'Lütfen geçerli bir kurumsal e-posta adresi girin.',
+    }));
+  }
+
+  const kullanici = await kullaniciBulEposta(eposta);
+  if (!kullanici || !kullanici.aktif) {
+    return cevap.status(404).render('sifremi-unuttum', formVerisi(istek, {
+      eposta,
+      hata: 'Bu e-posta adresine kayıtlı aktif bir hesap bulunamadı.',
+    }));
+  }
+
+  const kod = String(randomInt(100000, 999999));
+  istek.oturum.veri.sifreSifirlama = {
+    kullaniciId: kullanici.id,
+    eposta: kullanici.eposta,
+    kod,
+    sonGecerlilik: Date.now() + 10 * 60 * 1000,
+  };
+  await istek.oturum.kaydet();
+
+  await olayYaz({
+    tur: 'sifre_sifirlama_talebi', sonuc: 'bilgi', kullaniciId: kullanici.id, istek,
+    ayrinti: { eposta: kullanici.eposta },
+  });
+
+  cevap.render('sifre-yenile', {
+    csrf: istek.oturum.csrf,
+    eposta: kullanici.eposta,
+    demoKod: kod,
+    hata: null,
+  });
+});
+
+girisRotalari.post('/sifre-yenile', formOku, csrfDogrula, async (istek, cevap) => {
+  const talep = istek.oturum?.veri?.sifreSifirlama;
+  if (!talep || Date.now() > talep.sonGecerlilik) {
+    return cevap.status(400).render('sifremi-unuttum', formVerisi(istek, {
+      hata: 'Şifre sıfırlama oturumunuzun süresi dolmuş. Lütfen yeniden kod isteyin.',
+    }));
+  }
+
+  const girilenKod = typeof istek.body.kod === 'string' ? istek.body.kod.trim() : '';
+  const yeniSifre = typeof istek.body.yeniSifre === 'string' ? istek.body.yeniSifre : '';
+  const yeniSifreTekrar = typeof istek.body.yeniSifreTekrar === 'string' ? istek.body.yeniSifreTekrar : '';
+
+  const hataGoster = (hata) => cevap.status(400).render('sifre-yenile', {
+    csrf: istek.oturum.csrf,
+    eposta: talep.eposta,
+    demoKod: talep.kod,
+    hata,
+  });
+
+  if (girilenKod !== talep.kod) {
+    return hataGoster('Doğrulama kodu hatalı. Lütfen 6 haneli kodu kontrol edin.');
+  }
+  if (yeniSifre.length < 10) {
+    return hataGoster('Yeni şifreniz en az 10 karakter uzunluğunda olmalıdır.');
+  }
+  if (yeniSifre !== yeniSifreTekrar) {
+    return hataGoster('Girdiğiniz şifreler birbiriyle eşleşmiyor.');
+  }
+
+  const yeniOzet = await ozetle(yeniSifre);
+  await havuz.query('UPDATE kullanicilar SET sifre_ozeti = $1 WHERE id = $2', [yeniOzet, talep.kullaniciId]);
+  delete istek.oturum.veri.sifreSifirlama;
+  await istek.oturum.kaydet();
+
+  await olayYaz({
+    tur: 'sifre_degistirildi', sonuc: 'basarili', kullaniciId: talep.kullaniciId, istek,
+    ayrinti: { yontem: 'sifremi_unuttum' },
+  });
+
+  cevap.redirect(303, '/giris?sifre=1');
+});
+
 girisRotalari.post('/cikis', formOku, csrfDogrula, async (istek, cevap) => {
-  // Oturum kapatılır ve bu oturumda girilen uygulamalara back-channel logout bildirimi gider.
   await ssoOturumunuKapat(istek, cevap, 'cikis');
   cevap.redirect(303, '/giris?cikis=1');
 });

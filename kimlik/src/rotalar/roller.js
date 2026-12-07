@@ -1,12 +1,4 @@
 // Rol kartları, rol seçimi, portal ve uygulama geçişi.
-//
-// Akış: giriş -> GET /roller (roller HER SEFERİNDE uygulamalardan yeniden sorgulanır)
-//   - hiç kart yok   -> "Şu an hiçbir uygulamada yetkiniz bulunamadı"
-//   - tek kart       -> otomatik seçilir, doğrudan portala gidilir
-//   - birden çok     -> kartlar gösterilir, kullanıcı seçer (POST /roller/sec)
-//
-// Güvenlik: Seçilen rol, sunucunun en son sorgulayıp oturuma yazdığı kart listesinde yoksa
-// reddedilir. Portal ve uygulama geçişi de yalnızca oturumdaki aktif rolün uygulamalarına izin verir.
 import express from 'express';
 import { havuz } from '../veritabani.js';
 import { yapilandirma } from '../yapilandirma.js';
@@ -31,10 +23,6 @@ async function kullaniciGetir(id) {
   return rows[0] ?? null;
 }
 
-/**
- * TOTP gerekir mi? Yönetici ise, rollerinden biri totp_zorunlu ise (config/roller.json) ya da
- * kişi TOTP'yi zaten etkinleştirmişse (kayıtlı bir ikinci faktör her zaman kullanılır).
- */
 function totpNedeni(kullanici, kartlar) {
   if (kullanici.yonetici) return 'yonetici';
   const zorunluRol = kartlar.find((k) => yapilandirma.roller.get(k.rol)?.totp_zorunlu);
@@ -43,15 +31,12 @@ function totpNedeni(kullanici, kartlar) {
   return null;
 }
 
-/** Rol seçildikten sonra: uygulamadan gelen bekleyen bir OIDC isteği varsa onu sürdür, yoksa portal. */
 const rolSonrasiAdres = (istek) => (istek.oturum.veri.bekleyenYetkilendirme ? '/oidc/authorize/devam' : '/portal');
 
 async function rolSec(istek, kart) {
   const oturum = istek.oturum;
   oturum.veri.aktifRol = { rol: kart.rol, birim: kart.birim, uygulamalar: kart.uygulamalar };
 
-  // Rol değiştiyse: BAŞKA bir rolle girilmiş uygulamalara back-channel logout gönderilir ve
-  // listeden çıkarılır; hiçbir uygulamada eski rolle açık oturum kalmaz.
   const girilen = oturum.veri.girilenUygulamalar ?? [];
   const eskiRolle = girilen.filter((g) => g.rol !== kart.rol || g.birim !== kart.birim);
   oturum.veri.girilenUygulamalar = girilen.filter((g) => g.rol === kart.rol && g.birim === kart.birim);
@@ -72,9 +57,6 @@ rolRotalari.get('/roller', girisGerekli, async (istek, cevap) => {
   const { kartlar } = await rolleriSorgula(kullanici, { istek, oturumNo: istek.oturum.oturumNo });
   const oturum = istek.oturum.veri;
 
-  // --- İKİNCİ FAKTÖR KAPISI: TOTP gerekiyorsa ve tamamlanmadıysa hiçbir kart/portal/uygulama açılmaz.
-  // Roller her seferinde yeniden sorgulandığı için, kişi oturum sırasında dekan/bölüm başkanı olursa
-  // da burada yakalanır.
   const neden = totpNedeni(kullanici, kartlar);
   if (neden && oturum.ikinciFaktor !== 'tamam') {
     oturum.ikinciFaktor = 'gerekli';
@@ -92,7 +74,6 @@ rolRotalari.get('/roller', girisGerekli, async (istek, cevap) => {
 
   oturum.kartlar = kartlar.map(({ rol, birim, uygulamalar }) => ({ rol, birim, uygulamalar }));
 
-  // Aktif rol hâlâ geçerliyse uygulama listesi tazelenir; geçersizse kaldırılır.
   if (oturum.aktifRol) {
     const guncel = oturum.kartlar.find((k) => kartAnahtari(k.rol, k.birim) === kartAnahtari(oturum.aktifRol.rol, oturum.aktifRol.birim));
     oturum.aktifRol = guncel ? { ...guncel } : null;
@@ -142,17 +123,28 @@ rolRotalari.get('/portal', girisGerekli, ikinciFaktorTamam, async (istek, cevap)
     'SELECT kod, ad, aciklama FROM uygulamalar WHERE aktif AND id = ANY($1::uuid[]) ORDER BY ad',
     [aktif.uygulamalar],
   );
+  const kartlar = istek.oturum.veri.kartlar ?? [];
+  const totpZorunlu = kullanici.yonetici || kartlar.some((k) => yapilandirma.roller.get(k.rol)?.totp_zorunlu);
+
+  const tumRoller = kartlar.map((k) => ({
+    anahtar: kartAnahtari(k.rol, k.birim),
+    rolAdi: yapilandirma.roller.get(k.rol)?.ad ?? k.rol,
+    birimAdi: yapilandirma.birimler.get(k.birim) ?? k.birim,
+    uygulamaSayisi: k.uygulamalar.length,
+    aktifMi: k.rol === aktif.rol && k.birim === aktif.birim,
+  }));
+
   cevap.render('portal', {
     kullanici,
+    totpZorunlu,
     aktifRol: { ...aktif, rolAdi: yapilandirma.roller.get(aktif.rol)?.ad ?? aktif.rol, birimAdi: yapilandirma.birimler.get(aktif.birim) ?? aktif.birim },
-    birdenFazlaRol: (istek.oturum.veri.kartlar?.length ?? 0) > 1,
+    birdenFazlaRol: kartlar.length > 1,
+    tumRoller,
     uygulamalar,
     csrf: istek.oturum.csrf,
   });
 });
 
-// Portaldan uygulamaya geçiş: yalnızca aktif rolün uygulamalarına izin verilir ve olay kaydına yazılır.
-// (OIDC yetkilendirme akışı 7. adımda uygulamanın başlangıç adresinden başlatılacak.)
 rolRotalari.get('/git/:kod', girisGerekli, ikinciFaktorTamam, async (istek, cevap) => {
   const aktif = istek.oturum.veri.aktifRol;
   if (!aktif) return cevap.redirect('/roller');

@@ -116,4 +116,24 @@ export async function kurtarmaKoduKullan(kullaniciId, kod) {
   }
   const { rows } = await havuz.query('SELECT count(*)::int AS kalan FROM totp_kurtarma_kodlari WHERE kullanici_id = $1 AND kullanildi IS NULL', [kullaniciId]);
   return { kullanildi, kalan: rows[0].kalan };
+
+}
+
+/** Kullanıcının TOTP kaydını ve kurtarma kodlarını silerek iki adımlı doğrulamayı kapatır. */
+export async function totpKapat(kullaniciId) {
+  const baglanti = await havuz.connect();
+  try {
+    await baglanti.query('BEGIN');
+    await baglanti.query(
+      'UPDATE kullanicilar SET totp_sirri_sifreli = NULL, totp_etkin = false, totp_son_adim = NULL WHERE id = $1',
+      [kullaniciId],
+    );
+    await baglanti.query('DELETE FROM totp_kurtarma_kodlari WHERE kullanici_id = $1', [kullaniciId]);
+    await baglanti.query('COMMIT');
+  } catch (hata) {
+    await baglanti.query('ROLLBACK');
+    throw hata;
+  } finally {
+    baglanti.release();
+  }
 }

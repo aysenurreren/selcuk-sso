@@ -10,8 +10,34 @@
         <span class="aktif-rol-birim"><%= aktifRol.birimAdi %></span>
       </div>
     </div>
+
     <% if (birdenFazlaRol) { %>
-      <a class="dugme dugme-ikincil" href="/roller" id="rol-degistir">Rol değiştir</a>
+      <details class="rol-secici" id="rol-secici">
+        <summary class="dugme dugme-ikincil rol-secici-ozet" id="rol-degistir">
+          <span>Rol değiştir</span>
+          <span class="rol-secici-ok" aria-hidden="true">▾</span>
+        </summary>
+        <div class="rol-secici-menu" role="menu">
+          <div class="rol-secici-baslik">Geçiş yapılacak rolü seçin</div>
+          <% tumRoller.forEach(function (r) { %>
+            <form method="post" action="/roller/sec" class="rol-secici-form">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <input type="hidden" name="kart" value="<%= r.anahtar %>">
+              <button type="submit" class="rol-secici-oge<%= r.aktifMi ? ' rol-secici-aktif' : '' %>" <%= r.aktifMi ? 'disabled' : '' %>>
+                <div class="rol-secici-satir">
+                  <span class="rol-secici-ad"><%= r.rolAdi %></span>
+                  <% if (r.aktifMi) { %>
+                    <span class="rol-secici-rozet">Şu anki rol</span>
+                  <% } else { %>
+                    <span class="rol-secici-sayi"><%= r.uygulamaSayisi %> uygulama</span>
+                  <% } %>
+                </div>
+                <div class="rol-secici-birim"><%= r.birimAdi %></div>
+              </button>
+            </form>
+          <% }) %>
+        </div>
+      </details>
     <% } %>
   </div>
 
