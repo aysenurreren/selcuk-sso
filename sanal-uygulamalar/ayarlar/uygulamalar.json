@@ -1,16 +1,16 @@
 {
-  "_aciklama": "Sanal uygulamalar. 'durum': normal | yavas | kapali. Dosya kaydedilince değişiklik birkaç saniye içinde, yeniden başlatmadan uygulanır. yavas: her cevap 'yavas_gecikme_ms' kadar gecikir (kimlik servisinin 2 sn sınırını aşar). kapali: uygulamanın portu kapanır, bağlantılar reddedilir.",
   "yavas_gecikme_ms": 3000,
   "uygulamalar": [
-    { "kod": "obs",         "ad": "Öğrenci Bilgi Sistemi",            "port": 4001, "durum": "normal" },
-    { "kod": "danismanlik", "ad": "Akademik Danışmanlık",             "port": 4002, "durum": "normal" },
-    { "kod": "lisansustu",  "ad": "Lisansüstü Eğitim Sistemi",        "port": 4003, "durum": "normal" },
-    { "kod": "pbs",         "ad": "Personel Bilgi Sistemi",           "port": 4004, "durum": "normal" },
-    { "kod": "uzem",        "ad": "Uzaktan Eğitim Sistemi",           "port": 4005, "durum": "normal" },
-    { "kod": "kutuphane",   "ad": "Kütüphane Sistemi",                "port": 4006, "durum": "normal" },
-    { "kod": "bolum",       "ad": "Bölüm Yönetim Sistemi",            "port": 4007, "durum": "normal" },
-    { "kod": "dekanlik",    "ad": "Fakülte Yönetim Sistemi",          "port": 4008, "durum": "normal" },
-    { "kod": "ebys",        "ad": "Elektronik Belge Yönetim Sistemi", "port": 4009, "durum": "normal" },
-    { "kod": "kart",        "ad": "Yemekhane ve Kart Sistemi",        "port": 4010, "durum": "normal" }
+    { "kod": "intibak",     "port": 4001, "ad": "İntibak Otomasyonu",                                "durum": "normal" },
+    { "kod": "staj",        "port": 4002, "ad": "Staj Otomasyonu",                                   "durum": "normal" },
+    { "kod": "etikkurul",   "port": 4003, "ad": "Etik Kurul Otomasyonu",                             "durum": "normal" },
+    { "kod": "mezuniyet",   "port": 4004, "ad": "Mezuniyet Otomasyonu",                              "durum": "normal" },
+    { "kod": "bolumkurul",  "port": 4005, "ad": "Bölüm Kurul Karar Otomasyonu",                      "durum": "normal" },
+    { "kod": "danismanlik", "port": 4006, "ad": "Öğrenci Danışmanlık Otomasyonu",                    "durum": "normal" },
+    { "kod": "iskur",       "port": 4007, "ad": "İŞKUR Otomasyonu",                                  "durum": "normal" },
+    { "kod": "mudek",       "port": 4008, "ad": "MÜDEK Otomasyonu",                                  "durum": "normal" },
+    { "kod": "lisansproje", "port": 4009, "ad": "Lisans Projeleri Takip ve Yönetim Otomasyonu",      "durum": "normal" },
+    { "kod": "sinavanaliz", "port": 4010, "ad": "Sınav Başarısı Analiz ve Değerlendirme Otomasyonu", "durum": "normal" },
+    { "kod": "capyandal",   "port": 4011, "ad": "Çift Anadal – Yandal Otomasyonu",                   "durum": "normal" }
   ]
 }

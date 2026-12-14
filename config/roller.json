@@ -21,8 +21,13 @@
       "totp_zorunlu": false
     },
     {
+      "kod": "komisyon_uyesi",
+      "ad": "Komisyon Üyesi",
+      "totp_zorunlu": false
+    },
+    {
       "kod": "bolum_baskani",
-      "ad": "Bölüm Başkanı",
+      "ad": "Bölüm Başkanı (Yönetici)",
       "totp_zorunlu": true
     },
     {

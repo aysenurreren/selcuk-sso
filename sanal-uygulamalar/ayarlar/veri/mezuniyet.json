@@ -1,0 +1,90 @@
+{
+    "kisiler":  [
+                    {
+                        "sicil_no":  null,
+                        "roller":  [
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "ogrenci"
+                                       }
+                                   ],
+                        "ogrenci_no":  "990000001",
+                        "ad":  "Elif Demirtaş"
+                    },
+                    {
+                        "sicil_no":  null,
+                        "roller":  [
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "ogrenci"
+                                       }
+                                   ],
+                        "ogrenci_no":  "990000002",
+                        "ad":  "Mert Kaya"
+                    },
+                    {
+                        "sicil_no":  "90001",
+                        "roller":  [
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "akademik_personel"
+                                       }
+                                   ],
+                        "ogrenci_no":  null,
+                        "ad":  "Mert Kaya"
+                    },
+                    {
+                        "sicil_no":  "90002",
+                        "roller":  [
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "akademik_personel"
+                                       },
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "komisyon_uyesi"
+                                       }
+                                   ],
+                        "ogrenci_no":  null,
+                        "ad":  "Zeynep Arslan"
+                    },
+                    {
+                        "sicil_no":  "90003",
+                        "roller":  [
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "bolum_baskani"
+                                       },
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "akademik_personel"
+                                       }
+                                   ],
+                        "ogrenci_no":  null,
+                        "ad":  "Kerem Aydın"
+                    },
+                    {
+                        "sicil_no":  "90004",
+                        "roller":  [
+                                       {
+                                           "birim":  "MF",
+                                           "rol":  "akademik_personel"
+                                       }
+                                   ],
+                        "ogrenci_no":  null,
+                        "ad":  "Ayla Şahin"
+                    },
+                    {
+                        "sicil_no":  "90005",
+                        "roller":  [
+                                       {
+                                           "birim":  "OIDB",
+                                           "rol":  "idari_personel"
+                                       }
+                                   ],
+                        "ogrenci_no":  null,
+                        "ad":  "Burak Çelik"
+                    }
+                ],
+    "_aciklama":  "mezuniyet otomasyonu rol tablosu"
+}

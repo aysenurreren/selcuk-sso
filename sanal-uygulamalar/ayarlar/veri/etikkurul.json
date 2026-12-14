@@ -1,0 +1,61 @@
+{
+    "kisiler":  [
+                    {
+                        "sicil_no":  "90001",
+                        "roller":  [
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "akademik_personel"
+                                       }
+                                   ],
+                        "ogrenci_no":  null,
+                        "ad":  "Mert Kaya"
+                    },
+                    {
+                        "sicil_no":  "90002",
+                        "roller":  [
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "akademik_personel"
+                                       },
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "komisyon_uyesi"
+                                       }
+                                   ],
+                        "ogrenci_no":  null,
+                        "ad":  "Zeynep Arslan"
+                    },
+                    {
+                        "sicil_no":  "90003",
+                        "roller":  [
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "bolum_baskani"
+                                       },
+                                       {
+                                           "birim":  "BM",
+                                           "rol":  "akademik_personel"
+                                       }
+                                   ],
+                        "ogrenci_no":  null,
+                        "ad":  "Kerem Aydın"
+                    },
+                    {
+                        "sicil_no":  "90004",
+                        "roller":  [
+                                       {
+                                           "birim":  "MF",
+                                           "rol":  "dekan"
+                                       },
+                                       {
+                                           "birim":  "MF",
+                                           "rol":  "akademik_personel"
+                                       }
+                                   ],
+                        "ogrenci_no":  null,
+                        "ad":  "Ayla Şahin"
+                    }
+                ],
+    "_aciklama":  "etikkurul otomasyonu rol tablosu"
+}
