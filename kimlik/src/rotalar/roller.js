@@ -1,4 +1,4 @@
-// Rol kartları, rol seçimi, portal ve uygulama geçişi.
+﻿// Rol kartları, rol seçimi, portal ve uygulama geçişi.
 import express from 'express';
 import { havuz } from '../veritabani.js';
 import { yapilandirma } from '../yapilandirma.js';
@@ -23,9 +23,9 @@ async function kullaniciGetir(id) {
   return rows[0] ?? null;
 }
 
+// Bölüm Başkanı için zorunlu; diğer tüm kullanıcılar için yalnızca kendi etkinleştirdiyse (totp_etkin) gerekli
 function totpNedeni(kullanici, kartlar) {
-  if (kullanici.yonetici) return 'yonetici';
-  const zorunluRol = kartlar.find((k) => yapilandirma.roller.get(k.rol)?.totp_zorunlu);
+  const zorunluRol = kartlar.find((k) => k.rol === 'bolum_baskani' || yapilandirma.roller.get(k.rol)?.totp_zorunlu);
   if (zorunluRol) return `rol:${zorunluRol.rol}`;
   if (kullanici.totp_etkin) return 'kayitli';
   return null;
@@ -124,7 +124,7 @@ rolRotalari.get('/portal', girisGerekli, ikinciFaktorTamam, async (istek, cevap)
     [aktif.uygulamalar],
   );
   const kartlar = istek.oturum.veri.kartlar ?? [];
-  const totpZorunlu = kullanici.yonetici || kartlar.some((k) => yapilandirma.roller.get(k.rol)?.totp_zorunlu);
+  const totpZorunlu = kartlar.some((k) => k.rol === 'bolum_baskani' || yapilandirma.roller.get(k.rol)?.totp_zorunlu);
 
   const tumRoller = kartlar.map((k) => ({
     anahtar: kartAnahtari(k.rol, k.birim),
